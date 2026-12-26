@@ -1,71 +1,89 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8">
+<html lang="ja" data-th="osake"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>お酒ノート</title>
 <meta name="claude:search" content="ワインやウイスキー、ジンなど、飲んだお酒を残す自分用のノート。種類を選んで名前を書くだけで記録でき、世界地図では飲んだお酒の国に色がつき、本数が増えるほど濃くなる。写真、検索、バックアップつき。深い緑の地図とワイン色の画面。お酒の記録、酒ログ、wine journal。">
 <meta name="theme-color" content="#143b32"><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="お酒ノート">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@500;700&family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1916);--ink:light-dark(#1c2320,#eef4f1);--sub:light-dark(#55625c,#a9bab3);--line:light-dark(#d6ded9,#2c403a);--soft:light-dark(#eef4f1,#19302a);--sea:light-dark(#143b32,#0f2f28);--land:light-dark(#3d6f60,#35604f);--wine:#9c1f43;--winetx:light-dark(#9c1f43,#ff9db3)}
+:root{color-scheme:light dark}
+/* お酒ノートの色 */
+[data-th=osake]{--bg:light-dark(#fff,#0e1916);--ink:light-dark(#1c2320,#eef4f1);--sub:light-dark(#55625c,#a9bab3);--line:light-dark(#d6ded9,#2c403a);--soft:light-dark(#eef4f1,#19302a);--sea:light-dark(#143b32,#0f2f28);--land:light-dark(#3d6f60,#35604f);--wine:#9c1f43;--winetx:light-dark(#9c1f43,#ff9db3);--act:#9c1f43;--pick:#9c1f43;--focus:#e07a8f;--hf:"Kaisei Tokumin","Hiragino Mincho ProN","Yu Mincho",serif;--hw:700;
+ --l1:#fbe4e2;--l2:#f3b3b6;--l3:#e57488;--l4:#c22a52;--l5:#7d0d33;--shu:#9c1f43;--ai:var(--sea);--aitx:var(--winetx)}
+/* 日本酒ノートの色。値は日本酒ノートと同じ。変えない */
+[data-th=sake]{--bg:light-dark(#fff,#0c1230);--ink:light-dark(#141a33,#eef1ff);--sub:light-dark(#4f5674,#aeb6da);--line:light-dark(#d5d9e8,#2f396b);--soft:light-dark(#eef1fb,#18204a);--ai:light-dark(#2340a0,#1a2f80);--aitx:light-dark(#2340a0,#b3c2ff);--land:light-dark(#5069bd,#3f56a8);--shu:#c8321a;
+ --sea:var(--ai);--wine:var(--shu);--winetx:var(--aitx);--act:var(--shu);--pick:var(--ai);--focus:var(--shu);--hf:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif;--hw:400;--l1:#fff;--l2:#ffd2c4;--l3:#ff9a7c;--l4:#ee5630;--l5:#b3120a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;padding-bottom:110px;line-break:strict}
-h1,h2,h3{font-family:"Kaisei Tokumin","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;line-height:1.25;margin:0}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:25px}h3{font-size:19px;overflow-wrap:anywhere}p{margin:0}
+h1,h2,h3{font-family:var(--hf);font-weight:var(--hw);line-height:1.25;margin:0}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:25px}h3{font-size:19px;overflow-wrap:anywhere}p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}button,label,summary,input,select,.card{touch-action:manipulation}button:active,label:active span,summary:active{opacity:.55}
-:focus-visible{outline:3px solid #e07a8f;outline-offset:2px}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}[hidden]{display:none!important}
 .in{max-width:1080px;margin:auto;padding-inline:max(5vw,16px)}.sec{padding-block:24px}.sub{color:var(--sub);font-size:14px}
-.main{background:var(--wine);color:#fff;border:0;border-radius:99px;padding:8px 26px;font-weight:700}.ghost{background:none;border:1px solid currentColor;border-radius:99px;padding:6px 18px}.off{background:none;border:0;text-decoration:underline;color:var(--sub);font-size:14px;padding:0 4px}
+.main{background:var(--act);color:#fff;border:0;border-radius:99px;padding:8px 26px;font-weight:700}.ghost{background:none;border:1px solid currentColor;border-radius:99px;padding:6px 18px}.off{background:none;border:0;text-decoration:underline;color:var(--sub);font-size:14px;padding:0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.chips label span{background:var(--soft);border:1px solid transparent;border-radius:99px;padding:6px 15px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
-.chips label{position:relative;cursor:pointer}.chips input{position:absolute;opacity:0;inset:0}.chips input:checked+span,.chips [aria-pressed=true]{background:var(--wine);color:#fff}.chips input:focus-visible+span{outline:3px solid #e07a8f;outline-offset:2px}
+.chips label{position:relative;cursor:pointer}.chips input{position:absolute;opacity:0;inset:0}.chips input:checked+span,.chips [aria-pressed=true]{background:var(--pick);color:#fff}.chips input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
 input:not([type=checkbox],[type=radio],[type=file]),select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px}input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:start}input::-webkit-date-and-time-value{text-align:start}
 .stars{color:light-dark(#b3304f,#ff9db3);letter-spacing:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
 <section id="v-map"><style>
-.sea{background:var(--sea);color:#fff;padding-block:20px 22px}.sea .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}
-#cnt b{font:700 40px/1 "Kaisei Tokumin",serif;margin-inline:8px 3px}
+#v-map{background:var(--bg);color:var(--ink)}#v-map>.sea{background:var(--sea);color:#fff;padding-block:20px 22px;transition:background .4s}#v-map>.sea.jp{padding-bottom:0}.sea .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}
+#cnt b{font:var(--hw) 40px/1 var(--hf);margin-inline:8px 3px}
 .sea .chips{margin-top:12px;gap:6px}@media(max-width:620px){.sea .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:max(-5vw,-20px);padding-inline:max(5vw,16px);scrollbar-width:none}.sea .chips button{flex:none}}
-.sea .chips button{background:#ffffff1c;padding:4px 14px;font-size:15px}.sea .chips [aria-pressed=true]{background:#fff;color:#143b32;font-weight:700}
+.sea .chips button{background:#ffffff1c;padding:4px 14px;font-size:15px}.sea .chips [aria-pressed=true]{background:#fff;color:var(--sea);font-weight:700}
 #map{display:block;width:100%;margin:12px auto 0;max-height:64vh;-webkit-tap-highlight-color:transparent}#map path,#map circle{fill:var(--land);stroke:var(--sea);stroke-width:.7px;vector-effect:non-scaling-stroke;transition:fill .6s}#map [data-c]{cursor:pointer}
-#map .l1{fill:#fbe4e2}#map .l2{fill:#f3b3b6}#map .l3{fill:#e57488}#map .l4{fill:#c22a52}#map .l5{fill:#7d0d33;stroke:#fbe4e2}#map .sel{stroke:#ffe27a;stroke-width:2.2px}
+#map .l1{fill:var(--l1)}#map .l2{fill:var(--l2)}#map .l3{fill:var(--l3)}#map .l4{fill:var(--l4)}#map .l5{fill:var(--l5);stroke:var(--l2)}#map .sel{stroke:#ffe27a;stroke-width:2.2px}
+#mk,#lk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;max-width:520px}#mk button,#lk button{padding:4px 0;justify-content:center;font-size:15px}
+#ar{display:grid;grid-template-columns:1fr 1fr;max-width:300px;margin-top:12px;border:1px solid #ffffff88;border-radius:10px;overflow:hidden}#ar button{background:none;border:0;color:#fff}#ar [aria-pressed=true]{background:#fff;color:var(--sea);font-weight:700}
 #leg{display:flex;gap:4px;max-width:340px;margin-top:10px}#leg div{flex:1;font-size:13px;text-align:center}#leg i{display:block;height:10px;border-radius:3px;margin-bottom:2px}
 #pl ul{list-style:none;margin:10px 0;padding:0}#pl li button{width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;text-align:start;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}#pl svg{width:34px;height:34px}#pl li b{overflow-wrap:anywhere}
 </style>
 <div class="sea"><div class="in"><div class="top"><h1>お酒ノート</h1><p id="cnt"><b id="n1">0</b><span id="u1">か国</span><b id="n2">0</b>本</p></div>
 <div class="chips" id="mk" role="group" aria-label="お酒の種類"></div>
-<svg id="map" role="group" aria-label="地図"></svg><div id="leg" aria-label="色の濃さと本数"></div>
-<div class="chips" id="mv" role="group" aria-label="地図の範囲"></div></div></div>
-<div class="in sec" id="pl" aria-live="polite"></div></section>
+<div id="ar" role="group" aria-label="地図の切り替え"><button data-ar="world">世界</button><button data-ar="japan">日本</button></div>
+<div id="wm"><svg id="map" role="group" aria-label="地図"></svg><div id="leg" aria-label="色の濃さと本数"></div>
+<div class="chips" id="mv" role="group" aria-label="地図の範囲"></div></div></div></div>
+<div class="in sec" id="pl" aria-live="polite"></div>
+<div id="jp" class="sk" data-sk="map" hidden></div></section>
 <section id="v-list" class="in sec" hidden><style>
 .find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:0 32px}
 /* cursor:pointer は iPhone で「押せる場所」と認識させるためにも要る */
 .card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:16px 10px;margin-inline:-10px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}.card:active{background:var(--soft)}.card img,.card>svg{width:76px;height:96px;object-fit:cover;border-radius:8px}.card>svg{height:76px}
+.skc{background:var(--soft);color:var(--ink);border-radius:14px;margin:8px -10px}.skc .card{margin:0;border:0;padding:14px 10px 14px 12px}.skc h3{color:var(--aitx)}.skc .mk{display:inline-flex;gap:6px;align-items:center;color:var(--aitx);font-weight:700;font-size:14px}.skc .mk svg{width:22px;height:22px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;margin-bottom:12px}
 .card .t{background:none;border:0;padding:0;text-align:start;width:100%;min-height:0}.memo{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
-</style><h2>ノート</h2><div class="find"><input id="q" type="search" placeholder="名前・国・感想で探す" aria-label="探す"><select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="star">好きな順</option><option value="land">国ごと</option></select></div><div class="chips" id="lk" role="group" aria-label="お酒の種類"></div><div id="list" class="cards"></div></section>
-<section id="v-set" class="in sec" hidden><style>#v-set>div{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:10px;justify-items:start;max-width:640px}#rel{display:grid;gap:10px}</style><h2>設定</h2>
-<div id="optbox" hidden><h3>お酒の種類</h3><div class="chips" id="opt"></div><p class="sub">外しても、記録は隠れるだけで消えません。</p></div>
+</style><div class="lh"><h2>ノート</h2><button class="ghost" id="fgo2" data-find hidden>味で探す</button></div>
+<div class="chips" id="lk" role="group" aria-label="お酒の種類"></div>
+<div id="lo"><div class="find"><input id="q" type="search" placeholder="名前・国・感想で探す" aria-label="探す"><select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="star">好きな順</option><option value="land">国ごと</option></select></div><div id="list" class="cards"></div></div>
+<div id="ls" class="sk" data-sk="list" hidden></div></section>
+<section id="v-award" class="in sec sk" data-sk="award" hidden></section>
+<section id="v-set" class="in sec" hidden><style>#v-set>div{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:10px;justify-items:start;max-width:640px}#rel,#v-set .opt>div,#sset>div{display:grid;gap:10px;justify-items:start}#v-set .opt,#sset{gap:26px}</style><h2>設定</h2>
+<div id="opt" class="opt"></div>
+<div id="sset" class="sk" data-sk="set"></div>
 <div><h3>バックアップ</h3><p class="sub">記録はこのブラウザの中にだけあります。機種変更の前に書き出してください。Safariで開いたときと、ホーム画面に追加したときとでは記録が別々になるので、いつも同じ開き方で使ってください。</p><div class="chips"><button id="out">書き出す</button><button id="in">読み込む</button></div><input id="file" type="file" accept=".json,application/json" hidden></div>
+<div><h3>日本酒ノートから取り込む</h3><p class="sub">日本酒ノートの設定で「書き出す」を押して作ったファイルを選びます。入るのはコピーなので、日本酒ノートの記録はそのまま残ります。</p><button class="ghost" id="imp">ファイルを選ぶ</button></div>
 <div><h3>更新のお知らせ</h3><p class="sub" id="ver"></p><div id="rel"></div></div>
 <div><p class="sub">世界地図：Natural Earth　日本地図：<a href="https://github.com/VictorCazanave/svg-maps" style="color:inherit">svg-maps</a>（CC BY 4.0、加工）</p></div></section>
 </main>
 <nav><style>
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr 72px;align-items:center;padding:8px max(8px,calc(50vw - 300px)) max(8px,env(safe-area-inset-bottom));z-index:5}nav button:not(.main){background:none;border:0;color:var(--sub)}nav [aria-current]{color:var(--winetx)!important;font-weight:700}nav .main{width:56px;height:56px;padding:0;display:grid;place-items:center;justify-self:end}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr 72px;align-items:center;padding:8px max(8px,calc(50vw - 300px)) max(8px,env(safe-area-inset-bottom));z-index:5}nav button:not(.main){background:none;border:0;color:var(--sub)}nav [aria-current]{color:var(--winetx)!important;font-weight:700}nav:has([data-v=award]:not([hidden])){grid-template-columns:repeat(4,1fr) 72px}nav .main{width:56px;height:56px;padding:0;display:grid;place-items:center;justify-self:end}
 #toast{position:fixed;inset:auto 16px 92px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 18px;z-index:20;display:flex;gap:14px;align-items:center}#toast button{background:none;border:0;text-decoration:underline;font-weight:700;white-space:nowrap}</style>
-<button data-v="map">地図</button><button data-v="list">ノート</button><button data-v="set">設定</button><button class="main" id="add" aria-label="お酒を記録する"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></nav>
+<button data-v="map">地図</button><button data-v="list">ノート</button><button data-v="award" hidden>称号</button><button data-v="set">設定</button><button class="main" id="add" aria-label="お酒を記録する"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></nav>
 <div id="toast" role="status" hidden></div>
-<dialog id="dlg" aria-labelledby="dt"><style>
+<dialog id="dlg" data-th="osake" aria-labelledby="dt"><style>
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,100%);max-width:100%;max-height:100dvh;margin:auto;border-radius:16px}dialog::backdrop{background:#06120eb0}@media(max-width:620px){#dlg{height:100dvh;border-radius:0}}
 form{padding:18px max(16px,4%) 0;display:grid;gap:20px}.hd,.ft{display:flex;justify-content:space-between;align-items:center;gap:10px}.ft{position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:2}.ft #close2,.ft #save{margin-inline-start:auto}
 .l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fieldset{border:0;padding:0;margin:0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.two .w{grid-column:1/-1}#country{margin-top:8px}
 .nm{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px}.nm>div:last-child{display:grid;justify-items:center;align-content:start}.slot{width:84px;height:84px;padding:0;border:1px dashed var(--sub);border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center}.slot img{width:84px;height:84px;object-fit:cover}
-#kfs{margin-top:12px;padding:12px 14px 14px;background:var(--soft);border-radius:12px}#kfs legend{float:left;width:100%;font-size:14px}#kfs .chips{clear:both}#kfs span{background:var(--bg)}
+.kfs{margin-top:12px;padding:12px 14px 14px;background:var(--soft);border-radius:12px}.kfs legend{float:left;width:100%;font-size:14px}.kfs .chips{clear:both}.kfs .chips label span{background:var(--bg)}
 #st{display:flex}#st button{background:none;border:0;font-size:34px;line-height:1;width:50px;padding:0;color:var(--line)}#st .on{color:light-dark(#b3304f,#ff9db3)}
 #lv{display:grid;gap:8px;margin-bottom:14px}#lv [role=group]{display:grid;grid-template-columns:86px repeat(3,minmax(0,1fr));gap:6px;align-items:center}#lv button{background:var(--soft);border:0;border-radius:10px;padding:4px}#lv [aria-pressed=true]{background:var(--wine);color:#fff;font-weight:700}
 #hx{display:block;width:100%;max-width:340px;margin:auto;touch-action:pan-y;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#hx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
 </style><form id="form" autocomplete="off"><div class="hd"><h2 id="dt">お酒を記録</h2><button type="button" class="ghost" id="close">閉じる</button></div>
-<fieldset><legend>種類</legend><div class="chips" id="c-group"></div><fieldset id="kfs" hidden><legend>種類</legend><div class="chips" id="c-kind"></div></fieldset></fieldset>
+<fieldset><legend>種類</legend><div class="chips" id="c-group"></div><fieldset id="kfs" class="kfs" hidden><legend>種類</legend><div class="chips" id="c-kind"></div></fieldset></fieldset>
 <div class="nm"><div><label class="l" for="name">名前</label><input id="name" name="name" list="dl-name" required maxlength="100"><datalist id="dl-name"></datalist></div><div><span class="l" id="phl">写真</span><button type="button" class="slot" id="pick" aria-labelledby="phl"><img id="pimg" alt="お酒の写真" hidden><span>＋</span></button><button type="button" class="off" id="unpick" hidden>外す</button><input type="file" id="pfile" accept="image/*" hidden></div></div>
 <fieldset id="cfs"><legend>国</legend><div class="chips" id="c-land"></div><select id="country" name="country" aria-label="ほかの国"></select></fieldset>
 <div class="two" id="fields"></div>
@@ -74,9 +92,11 @@ form{padding:18px max(16px,4%) 0;display:grid;gap:20px}.hd,.ft{display:flex;just
 <div><label class="l" for="date">飲んだ日</label><input id="date" name="date" type="date"></div>
 <fieldset id="tst"><legend>味わい</legend><div id="lv"></div><svg id="hx" role="group" aria-label="味わい"></svg><div style="text-align:center"><button type="button" class="off" id="hclr">消す</button></div></fieldset>
 <div class="ft"><button type="button" class="off" id="del">このお酒を消す</button><button type="button" class="ghost" id="close2">閉じる</button><button class="main" id="save">保存する</button></div></form></dialog>
+<div class="sk" id="s-w-dlg" data-sk="dlg" data-th="sake"></div><div class="sk" id="s-w-fd" data-sk="fd" data-th="sake"></div><div class="sk" id="s-w-dd" data-sk="dd" data-th="sake"></div><div class="sk" data-sk="big" data-th="sake"></div>
 <dialog id="big" aria-label="お酒の写真"><style>#big{height:fit-content;width:min(900px,100%);background:#000;color:#fff}#big img{display:block;width:100%;max-height:calc(100dvh - 76px);object-fit:contain}#big div{display:flex;justify-content:space-between;padding:14px 16px}</style><img id="bimg" alt="お酒の写真"><div><button class="ghost" id="bre">撮り直す</button><button class="ghost" id="bcl">閉じる</button></div></dialog>
-<dialog id="ask" aria-labelledby="askh" aria-describedby="askp"><style>#ask{height:fit-content;width:min(420px,calc(100% - 32px));padding:22px 20px}#ask p{margin:8px 0 18px}#ask div{display:grid;gap:10px}#ask .ghost{min-height:48px}</style><h3 id="askh"></h3><p id="askp"></p><div id="askb"></div></dialog>
-<script src="maps.js?v=1"></script>
+<dialog id="ask" aria-labelledby="askh" aria-describedby="askp"><style>#ask{height:fit-content;width:min(420px,calc(100% - 32px));padding:22px 20px}#ask p{margin:8px 0 18px;white-space:pre-line;overflow-wrap:anywhere}#ask div{display:grid;gap:10px}#ask .ghost{min-height:48px}</style><h3 id="askh"></h3><p id="askp"></p><div id="askb"></div></dialog>
+<script src="maps.js?v=2"></script>
+<script src="sake.js?v=1"></script>
 <script>
 {
 /* 上げるたびに番号を上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
@@ -93,64 +113,56 @@ const APP_RELEASES=[
    お酒の設定。分類は GROUPS、種類は KINDS。足すときは、ここに書き足すだけでよい。
    ・GROUPS：最初に選ぶ大きな分類。並び順がそのまま画面の並び順で、いちばん上が最初に選ばれる
      使える種類が1つだけの分類は、二段目を出さずにそのまま入力になる
-     map=この分類でしぼったときの地図  rest=二段目をまだ選んでいないときの種類（いつも最後に並ぶ）
+     rest=二段目をまだ選んでいないときの種類（いつも最後に並ぶ）
+     th=色（sake=日本酒ノートの青 / osake=お酒ノートの色）
+     japan=true なら「日本」の地図も選べる（蔵の数で県の色が濃くなる）。first は初めに出す地図
    ・KINDS：実際の種類。group に分類の名前を書く
    ・並び順がそのまま画面の並び順。いちばん上が最初に選ばれる
    ・記録には左の名前（wine など）が残るので、あとから変えない
    name     画面に出る名前
    ex       名前の入力欄の例
    icon     絵（GLASS の名前）
-   map      使う地図。"world"=世界（国） / "japan"=日本（都道府県）
+   screen   "sake" なら、入力とカードに sake.js の画面（日本酒ノートと同じもの）を使う。項目も sake.js の K に書く
+   home     国が決まっているお酒の国。世界地図ではいつもこの国に入る
    lands    国のボタンに先に出す国。country=最初から選んでおく国
    fields   種類だけの項目。k=保存する名前（同じ意味なら種類どうしで同じにする）
             type: "text" 文字 / "chips" 1つ選ぶ / "multi" いくつでも選ぶ / "num" 数字
             list=候補  wide=横いっぱい  unit=単位
-            find=名前の中に候補があれば自動で入れる。land=候補→国（県）で国も入れる
+            find=名前の中に候補があれば自動で入れる。land=候補→国で国も入れる
             re=名前から数字を読む形  tint=選んだ色で絵を塗る
    axes     味わいの軸（3つ以上）。無ければ「味わい」は出ない
-   opt      true なら設定でオン/オフできる（初めはオフ）
-   ready    false なら、まだどこにも出さない
-   as       ready:false のあいだに記録があったら、この種類として見せる（記録の kind は変えない）
+   opt      true なら設定でオン/オフできる（初めはオフ）。オフの間、記録は隠れるだけで消えない
    ============================================================ */
 const GROUPS={
- wine:{name:"ワイン",map:"world"},
- spirits:{name:"蒸留酒",map:"world",rest:"spirit"},
- other:{name:"その他",map:"world"},
- /* 使える種類（日本酒）が ready:false なので、まだ出ない */
- sake:{name:"日本酒",map:"japan"},
+ sake:{name:"日本酒",th:"sake",japan:true,first:"japan"},
+ wine:{name:"ワイン",th:"osake"},
+ spirits:{name:"蒸留酒",th:"osake",rest:"spirit"},
+ other:{name:"その他",th:"osake"},
 };
 const KINDS={
- wine:{group:"wine",name:"ワイン",ex:"シャブリ 2022",icon:"wine",map:"world",lands:["FR","IT","ES","JP","CL","US","AU"],
+ wine:{group:"wine",name:"ワイン",ex:"シャブリ 2022",icon:"wine",lands:["FR","IT","ES","JP","CL","US","AU"],
   fields:[
    {k:"color",label:"色",type:"chips",list:["赤","白","ロゼ","泡","オレンジ"],wide:1,tint:{赤:"#8e1536",白:"#ecd97e",ロゼ:"#f29a9f",泡:"#f0dc9a",オレンジ:"#e2933f"}},
    {k:"grape",label:"ブドウの品種",type:"text",wide:1,find:1,list:["カベルネ・ソーヴィニヨン","カベルネ・フラン","メルロー","ピノ・ノワール","シラー","シラーズ","グルナッシュ","テンプラニーリョ","サンジョヴェーゼ","ネッビオーロ","マルベック","ジンファンデル","カルメネール","ガメイ","マスカット・ベーリーA","シャルドネ","ソーヴィニヨン・ブラン","リースリング","ピノ・グリ","ピノ・グリージョ","ゲヴュルツトラミネール","ヴィオニエ","シュナン・ブラン","セミヨン","アルバリーニョ","甲州","ナイアガラ","デラウェア"]},
    {k:"vintage",label:"年",type:"num",ph:"2022",min:1900,max:2100,re:/(?:^|\D)((?:19|20)\d\d)(?!\d)/},
    {k:"region",label:"産地",type:"text",find:1,land:{ボルドー:"FR",ブルゴーニュ:"FR",シャンパーニュ:"FR",シャブリ:"FR",ボジョレー:"FR",アルザス:"FR",ロワール:"FR",ローヌ:"FR",プロヴァンス:"FR",ラングドック:"FR",トスカーナ:"IT",ピエモンテ:"IT",ヴェネト:"IT",シチリア:"IT",バローロ:"IT",キャンティ:"IT",リオハ:"ES",ペネデス:"ES",リアス・バイシャス:"ES",モーゼル:"DE",ラインガウ:"DE",ドウロ:"PT",ナパ:"US",ソノマ:"US",カリフォルニア:"US",オレゴン:"US",マイポ:"CL",コルチャグア:"CL",メンドーサ:"AR",バロッサ:"AU",マーガレット・リヴァー:"AU",マールボロ:"NZ",セントラル・オタゴ:"NZ",ステレンボッシュ:"ZA",山梨:"JP",勝沼:"JP",塩尻:"JP",余市:"JP"}}],
   axes:["果実味","酸味","渋み","重さ","香り","甘み"]},
- whisky:{group:"spirits",name:"ウイスキー",ex:"山崎 12年",icon:"rock",map:"world",lands:["JP","GB-SCT","IE","US","CA","TW"],
+ whisky:{group:"spirits",name:"ウイスキー",ex:"山崎 12年",icon:"rock",lands:["JP","GB-SCT","IE","US","CA","TW"],
   fields:[
    {k:"age",label:"熟成年数",type:"num",ph:"12",unit:"年",min:0,max:100,re:/(?:^|\D)(\d{1,2})\s*(?:年|y)/i},
    {k:"cask",label:"樽の種類",type:"text",list:["バーボン樽","シェリー樽","ミズナラ樽","ワイン樽","ポート樽","ラム樽","新樽"]},
    {k:"distillery",label:"蒸留所",type:"text",wide:1,find:1,land:{山崎:"JP",白州:"JP",知多:"JP",余市:"JP",宮城峡:"JP",秩父:"JP",駒ヶ岳:"JP",厚岸:"JP",マッカラン:"GB-SCT",グレンフィディック:"GB-SCT",グレンリベット:"GB-SCT",グレンモーレンジィ:"GB-SCT",ボウモア:"GB-SCT",ラフロイグ:"GB-SCT",アードベッグ:"GB-SCT",ラガヴーリン:"GB-SCT",タリスカー:"GB-SCT",ハイランドパーク:"GB-SCT",スプリングバンク:"GB-SCT",バルヴェニー:"GB-SCT",ダルモア:"GB-SCT",オーバン:"GB-SCT",グレンドロナック:"GB-SCT",アベラワー:"GB-SCT",ブッシュミルズ:"GB-NIR",ミドルトン:"IE",メーカーズマーク:"US",ジャックダニエル:"US",ワイルドターキー:"US",フォアローゼズ:"US",カバラン:"TW"}}],
   axes:["甘み","果実","煙っぽさ","樽の香り","スパイス","重さ"]},
- gin:{group:"spirits",name:"ジン",ex:"季の美",icon:"tonic",map:"world",lands:["GB","JP","DE","NL","US"],fields:[]},
- vodka:{group:"spirits",name:"ウォッカ",ex:"グレイグース",icon:"shot",map:"world",lands:["PL","RU","SE","FI","FR","US"],fields:[]},
- tequila:{group:"spirits",name:"テキーラ",ex:"パトロン シルバー",icon:"shot",map:"world",lands:["MX"],country:"MX",fields:[]},
- spirit:{group:"spirits",name:"その他の蒸留酒",ex:"ハバナクラブ 7年",icon:"rock",map:"world",lands:["FR","JM","CU","JP","PE","BR","CN"],fields:[]},
- other:{group:"other",name:"その他",ex:"梅酒、カンパリ",icon:"tonic",map:"world",lands:["JP","IT","FR","NL","DE","IE"],fields:[]},
- /* ここから下は、まだ画面に出さない。ready:false を消すと、設定に出てくる。
-    k は日本酒ノートの保存名と同じにしてあるので、記録をそのまま受け取れる */
- sake:{group:"sake",ready:false,opt:true,name:"日本酒",ex:"真澄",icon:"ochoko",map:"japan",country:"JP",
-  fields:[{k:"kura",label:"蔵元",type:"text"},{k:"type",label:"種類",type:"text",list:["純米大吟醸","純米吟醸","特別純米","純米","大吟醸","吟醸","特別本醸造","本醸造","普通酒","にごり","スパークリング"]},{k:"rice",label:"酒米",type:"text"},{k:"polish",label:"精米歩合",type:"num",unit:"％",min:1,max:100},{k:"words",label:"感想の言葉",type:"multi",wide:1,list:["華やか","すっきり","ふくよか","お米のうまみ","甘口","辛口","酸味","キレがいい","やわらか","熟成感"]}],
-  axes:["華やか","芳醇","重厚","穏やか","ドライ","軽快"]},
- shochu:{group:"spirits",ready:false,as:"spirit",opt:true,name:"焼酎",ex:"黒霧島",icon:"rock",map:"japan",country:"JP",
-  fields:[{k:"kura",label:"蔵元",type:"text"},{k:"type",label:"種類",type:"text",list:["芋焼酎","麦焼酎","米焼酎","黒糖焼酎","そば焼酎","泡盛","その他の焼酎"]},{k:"koji",label:"麹",type:"text"},{k:"words",label:"感想の言葉",type:"multi",wide:1,list:["香りがいい","すっきり","どっしり","まろやか","力強い","熟成感"]}]},
+ gin:{group:"spirits",name:"ジン",ex:"季の美",icon:"tonic",lands:["GB","JP","DE","NL","US"],fields:[]},
+ vodka:{group:"spirits",name:"ウォッカ",ex:"グレイグース",icon:"shot",lands:["PL","RU","SE","FI","FR","US"],fields:[]},
+ tequila:{group:"spirits",name:"テキーラ",ex:"パトロン シルバー",icon:"shot",lands:["MX"],country:"MX",fields:[]},
+ spirit:{group:"spirits",name:"その他の蒸留酒",ex:"ハバナクラブ 7年",icon:"rock",lands:["FR","JM","CU","JP","PE","BR","CN"],fields:[]},
+ other:{group:"other",name:"その他",ex:"梅酒、カンパリ",icon:"tonic",lands:["JP","IT","FR","NL","DE","IE"],fields:[]},
+ sake:{group:"sake",name:"日本酒",screen:"sake",home:"JP",fields:[]},
+ shochu:{group:"spirits",opt:true,name:"焼酎",icon:"rock",screen:"sake",home:"JP",fields:[]},
 };
-/* 地図の設定。key は記録のどの項目で塗るか */
-const MAPS={
- world:{name:"世界",key:"country",unit:"か国",data:WORLD_MAP,views:[["世界","0 14 1000 436"],["ヨーロッパ","58 32 180 112"],["アジア","225 70 275 220"],["南北アメリカ","640 30 360 424"],["オセアニア","375 255 215 175"],["アフリカ","8 125 240 262"]]},
- japan:{name:"日本",key:"pref",unit:"都道府県",data:JAPAN_MAP,views:[["日本","100 0 338 384"]]},
-};
+/* 世界地図の範囲 */
+const VIEWS=[["世界","0 14 1000 436"],["ヨーロッパ","58 32 180 112"],["アジア","225 70 275 220"],["南北アメリカ","640 30 360 424"],["オセアニア","375 255 215 175"],["アフリカ","8 125 240 262"]];
 /* 地図では1つの国として塗るが、選ぶときは分けたいもの */
 const PARTS={"GB-SCT":"スコットランド","GB-NIR":"北アイルランド"};
 const STEP=[1,2,3,5,10];
@@ -159,8 +171,7 @@ const GLASS={
  wine:c=>`<path d="M14 6h20c1 10-1 19-10 19S13 16 14 6Z" fill="#fff" fill-opacity=".9"/><path d="M14 13h20c0 7-2 12-10 12s-10-5-10-12Z" fill="${c||"#8e1536"}"/><path d="M14 6h20c1 10-1 19-10 19S13 16 14 6ZM24 25v14M16 41h16" fill="none" stroke="#6f7f78" stroke-width="1.8" stroke-linecap="round"/>`,
  rock:c=>`<path d="M11 12h26l-2 28H13Z" fill="#fff" fill-opacity=".9"/><path d="M12.200 23h23.600L34.700 39H13.300Z" fill="${c||"#c67a24"}"/><path d="m18 20 8-2 2 8-8 2Z" fill="#fff" fill-opacity=".75"/><path d="M11 12h26l-2 28H13Z" fill="none" stroke="#6f7f78" stroke-width="1.800" stroke-linejoin="round"/>`,
  tonic:c=>`<path d="M15 7h18l-2 34H17Z" fill="#fff" fill-opacity=".9"/><path d="M15.700 16h16.600L31 40H17Z" fill="${c||"#a9d8cf"}"/><circle cx="29" cy="12" r="5" fill="#cfe07a" stroke="#6b8f2a" stroke-width="1.400"/><path d="M15 7h18l-2 34H17Z" fill="none" stroke="#6f7f78" stroke-width="1.800" stroke-linejoin="round"/>`,
- shot:c=>`<path d="M14 14h20l-3 26H17Z" fill="#fff" fill-opacity=".9"/><path d="M15 21h18l-2.200 17H17.200Z" fill="${c||"#e6d9a8"}"/><path d="M14 14h20l-3 26H17Z" fill="none" stroke="#6f7f78" stroke-width="1.800" stroke-linejoin="round"/>`,
- ochoko:()=>`<circle cx="24" cy="24" r="17" fill="#fff" stroke="#6f7f78" stroke-width="1.500"/><circle cx="24" cy="24" r="11" fill="none" stroke="#2340a0" stroke-width="4"/><circle cx="24" cy="24" r="4.500" fill="#2340a0"/>`};
+ shot:c=>`<path d="M14 14h20l-3 26H17Z" fill="#fff" fill-opacity=".9"/><path d="M15 21h18l-2.200 17H17.200Z" fill="${c||"#e6d9a8"}"/><path d="M14 14h20l-3 26H17Z" fill="none" stroke="#6f7f78" stroke-width="1.800" stroke-linejoin="round"/>`};
 
 /* ---------- 小さな道具 ---------- */
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";"),str=v=>typeof v==="string"?v:"";
@@ -169,83 +180,100 @@ const isImg=s=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(s||""),nm=s=>String(s||
 const ls={g(k){try{return localStorage.getItem("osake-"+k)}catch{return null}},s(k,v){try{localStorage.setItem("osake-"+k,v)}catch{}}};
 /*STORE>*/
 /* 記録の置き場所。日本酒ノート(sakeNote)とは別の "osakeNote"。
-   notes=お酒1本ずつ（番号 id が鍵） / files=大きな写真など、記録に入れると重いもの */
+   notes=お酒1本ずつ（番号 id が鍵） / files=裏ラベルの写真（back:番号）、飲みたい（wish）、取り込みで戻さない番号（gone）、さけのわ（sakenowa） */
 const DB=(s,m,f)=>new Promise((ok,ng)=>{const q=indexedDB.open("osakeNote",1);q.onupgradeneeded=()=>{q.result.createObjectStore("notes",{keyPath:"id"});q.result.createObjectStore("files")};q.onerror=()=>ng(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction(s,m),x=f(t.objectStore(s));t.oncomplete=()=>{d.close();ok(x.result)};t.onabort=t.onerror=()=>{d.close();ng(t.error)}}});
 const store={all:()=>DB("notes","readonly",s=>s.getAll()),put:r=>DB("notes","readwrite",s=>s.put(r)),del:id=>DB("notes","readwrite",s=>s.delete(id)),
- files:async()=>{const k=await DB("files","readonly",s=>s.getAllKeys()),v=await DB("files","readonly",s=>s.getAll());return Object.fromEntries(k.map((x,i)=>[x,v[i]]))},putFile:(k,v)=>DB("files","readwrite",s=>s.put(v,k))};
+ files:async()=>{const k=await DB("files","readonly",s=>s.getAllKeys()),v=await DB("files","readonly",s=>s.getAll());return Object.fromEntries(k.map((x,i)=>[x,v[i]]))},getFile:k=>DB("files","readonly",s=>s.get(k)),putFile:(k,v)=>DB("files","readwrite",s=>s.put(v,k))};
 /*<STORE*/
 async function saveFile(name,data){const f=new File([data],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=="AbortError")toast("書き出せませんでした")}return}const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;a.click()}
 
-let R=[],ready=false,F=null,B0=null,mapKind="",listKind="",view={world:0,japan:0},sel="",seen=null,tid;
+let R=[],ready=false,F=null,B0=null,view=0,sel="",tid,tab="map",GONE=[];
+/* cat=いま見ている分類（""=すべて）。area=分類ごとの、世界か日本か */
+let cat=ls.g("cat")||"";const area={};
 const byNew=(a,b)=>str(b.date).localeCompare(str(a.date))||(b.at||0)-(a.at||0);
-/* 使う種類：ready が false のものは出さない。opt は設定でオンにしたときだけ */
+/* 使う種類：opt は設定でオンにしたときだけ */
 let on=new Set((ls.g("kinds")||"").split(",").filter(Boolean));
-const usable=k=>KINDS[k]&&KINDS[k].ready!==false&&(!KINDS[k].opt||on.has(k)),kinds=()=>Object.keys(KINDS).filter(usable);
+const usable=k=>KINDS[k]&&(!KINDS[k].opt||on.has(k)),kinds=()=>Object.keys(KINDS).filter(usable);
 const G=Object.keys(GROUPS),gkinds=g=>kinds().filter(k=>KINDS[k].group===g).sort((a,b)=>(a===GROUPS[g].rest)-(b===GROUPS[g].rest)),groups=()=>G.filter(g=>gkinds(g).length),firstOf=g=>gkinds(g).length>1?GROUPS[g].rest||gkinds(g)[0]:gkinds(g)[0];
 /* kd=画面で見せる種類、gr=その分類 */
-const kd=r=>{const k=KINDS[r.kind];return!k?"other":k.ready===false&&k.as?k.as:r.kind},gr=r=>KINDS[kd(r)].group,K=r=>KINDS[kd(r)],V=()=>R.filter(r=>usable(kd(r)));
+const kd=r=>KINDS[r.kind]?r.kind:"other",gr=r=>KINDS[kd(r)].group,K=r=>KINDS[kd(r)],V=()=>R.filter(r=>usable(kd(r)));
 /* 国：C[番号]=名前。PARTS は地図では親の国に入れる */
 const C=Object.fromEntries([...WORLD_MAP.filter(o=>o.c).map(o=>[o.c,o.n]),...Object.entries(PARTS)]),root=c=>str(c).split("-")[0];
-const landName=r=>C[r.country]||"",place=(r,m)=>m==="world"?root(r.country):str(r.pref);
-const glass=(r,cl="")=>{const k=K(r),t=k.fields.find(f=>f.tint);return`<svg viewBox="0 0 48 48" aria-hidden="true">${(GLASS[k.icon]||GLASS.tonic)(t?.tint[r[t.k]])}</svg>`};
+const isS=r=>!!K(r).screen,landC=r=>K(r).home||str(r.country),landName=r=>C[landC(r)]||"",place=r=>root(landC(r));
+const glass=(r,cl="")=>{const k=K(r);if(!k.icon)return SK.icon(r);const t=k.fields.find(f=>f.tint);return`<svg viewBox="0 0 48 48" aria-hidden="true">${(GLASS[k.icon]||GLASS.tonic)(t?.tint[r[t.k]])}</svg>`};
 
 /* 開いている画面のいちばん上に出す。画面が閉じたら外へ移す */
 const toastUp=()=>([...document.querySelectorAll("dialog[open]")].pop()||document.body).append($("toast"));document.addEventListener("close",toastUp,true);
 function toast(t,b,fn,stay){toastUp();const x=$("toast");x.textContent=t;if(b){const e=document.createElement("button");e.type="button";e.textContent=b;e.onclick=()=>{x.hidden=true;fn()};x.append(e)}x.hidden=false;clearTimeout(tid);tid=setTimeout(()=>x.hidden=true,stay?864e5:b?8000:3500)}
 /* 確認の画面。押したボタンの番号を返す。戻る操作は -1 */
-let askEnd=null;function ask(h,p,b,main=0){$("askh").textContent=h;$("askp").textContent=p;$("askb").innerHTML=b.map((x,i)=>`<button type="button" class="${i===main?"main":"ghost"}" data-i="${i}">${E(x)}</button>`).join("");return new Promise(ok=>{askEnd=ok;$("ask").showModal();$("askb").lastElementChild.focus()})}
-$("askb").onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const f=askEnd;askEnd=null;$("ask").close();f?.(+i)};$("ask").onclose=()=>{const f=askEnd;askEnd=null;f?.(-1)};
+let askEnd=null;function ask(h,p,b,main=0){$("askh").textContent=h;$("askp").textContent=p;$("askb").innerHTML=b.map((x,i)=>`<button type="button" class="${i===main?"main":"ghost"}" data-i="${i}">${E(x)}</button>`).join("");return new Promise(ok=>{askEnd=ok;$("ask").dataset.th=([...document.querySelectorAll("dialog[open]")].pop()||document.documentElement).closest("[data-th]").dataset.th;$("ask").showModal();$("askb").lastElementChild.focus({preventScroll:true})})}
+let askV=-1;$("askb").onclick=e=>{const i=e.target.dataset.i;if(i==null)return;askV=+i;$("ask").close()};$("ask").onclose=()=>{const f=askEnd,v=askV;askEnd=null;askV=-1;f?.(v)}; /* 答えは閉じ終わってから返す。続けて次の確認を出せるように */
 
 /* 保存：直すたびに更新日時 updated を変える。keep は、戻すときや読み込みで元の日時を残すため */
 async function put(r,keep){if(!ready){toast("まだ記録を読み込んでいます");return false}const x={...r};if(!keep)x.updated=Date.now();try{await store.put(x)}catch(e){toast(e?.name==="QuotaExceededError"?"保存場所がいっぱいです。写真を減らしてください":"保存できませんでした。もう一度お試しください");return false}R=R.filter(o=>o.id!==x.id).concat(x);draw();return true}
-async function rm(r){try{await store.del(r.id)}catch{toast("消せませんでした");return false}R=R.filter(o=>o.id!==r.id);draw();toast(`「${r.name}」を消しました`,"元に戻す",()=>put(r,true));return true}
+async function rm(r){try{await store.del(r.id);if(r.src)await gone(r.id)}catch{toast("消せませんでした");return false}R=R.filter(o=>o.id!==r.id);draw();toast(`「${r.name}」を消しました`,"元に戻す",async()=>{if(await put(r,true)&&r.src){GONE=GONE.filter(x=>x!==r.id);store.putFile("gone",GONE).catch(()=>{})}});return true}
+/* 取り込んだものを消したら番号を覚えておき、次の取り込みで戻さない */
+const gone=id=>{if(!GONE.includes(id))GONE=[...GONE,id];return store.putFile("gone",GONE)};
+
+/* ---------- 分類の切り替え ---------- */
+const areas=()=>!cat?["world","japan"]:GROUPS[cat].japan||cat==="spirits"&&usable("shochu")?["world","japan"]:["world"],areaOf=()=>{const a=area[cat]||GROUPS[cat]?.first||"world";return areas().includes(a)?a:"world"};
+function theme(){const a=cat?GROUPS[cat].th:"osake",e=document.documentElement;e.dataset.th=a;$("v-map").dataset.th=areaOf()==="japan"&&SK.mk()==="日本酒"?"sake":a;
+ document.querySelector('meta[name="theme-color"]')?.setAttribute("content",a==="sake"?"#2340a0":"#143b32");const s=cat==="sake";document.querySelector("nav [data-v=award]").hidden=!s;$("fgo2").hidden=!s;$("lo").hidden=s;$("ls").hidden=!s;if(tab==="award"&&!s)show("map")}
+function setCat(c){if(c===cat)return;cat=groups().includes(c)?c:"";ls.s("cat",cat);sel="";draw(true)}
+const inCat=r=>!cat||gr(r)===cat;
 
 /* ---------- 地図 ---------- */
-const curMap=()=>mapKind?GROUPS[mapKind].map:"world";
-const inMap=(m=curMap())=>V().filter(r=>(!mapKind||gr(r)===mapKind)&&place(r,m));
+const inMap=()=>V().filter(r=>inCat(r)&&place(r));
 const lv=n=>STEP.filter(s=>n>=s).length;
-function kindChips(box,cur,at){const h=groups();$(box).hidden=!V().length;$(box).innerHTML=[["","すべて"],...h.map(g=>[g,GROUPS[g].name])].map(([k,n])=>`<button data-${at}="${k}" aria-pressed="${k===cur}">${E(n)}</button>`).join("")}
+function kindChips(box){const h=groups();$(box).innerHTML=[["","すべて"],...h.map(g=>[g,GROUPS[g].name])].map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${E(n)}</button>`).join("")}
 function drawMap(){
- if(mapKind&&!groups().includes(mapKind))mapKind="";const m=curMap(),M=MAPS[m],l=inMap(m),n={};l.forEach(r=>{const p=place(r,m);n[p]=(n[p]||0)+1});
- const v=M.views[view[m]]||M.views[0],vb=v[1].split(" ").map(Number),w=$("map").clientWidth||360,px=vb[2]/w;
- $("n1").textContent=Object.keys(n).length;$("u1").textContent=M.unit;$("n2").textContent=V().filter(r=>!mapKind||gr(r)===mapKind).length;
- kindChips("mk",mapKind,"mk");$("mv").hidden=M.views.length<2;$("mv").innerHTML=M.views.map((x,i)=>`<button data-mv="${i}" aria-pressed="${i===view[m]}">${x[0]}</button>`).join("");
- for(const x of["mk","mv"]){const b=$(x).querySelector("[aria-pressed=true]");if(b&&$(x).scrollWidth>$(x).clientWidth)$(x).scrollLeft=b.offsetLeft-$(x).offsetLeft-60}
+ const w0=areaOf()==="world";kindChips("mk");$("ar").hidden=areas().length<2;document.querySelectorAll("#ar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ar===areaOf()));$("cnt").hidden=$("wm").hidden=$("pl").hidden=!w0;$("jp").hidden=w0;$("v-map").querySelector(".sea").classList.toggle("jp",!w0);if(!w0)return;
+ const l=inMap(),n={};l.forEach(r=>{const p=place(r);n[p]=(n[p]||0)+1});
+ const v=VIEWS[view]||VIEWS[0],vb=v[1].split(" ").map(Number),w=$("map").clientWidth||360,px=vb[2]/w;
+ $("n1").textContent=Object.keys(n).length;$("n2").textContent=V().filter(inCat).length;
+ $("mv").innerHTML=VIEWS.map((x,i)=>`<button data-mv="${i}" aria-pressed="${i===view}">${x[0]}</button>`).join("");
+ for(const x of["mv"]){const b=$(x).querySelector("[aria-pressed=true]");if(b&&$(x).scrollWidth>$(x).clientWidth)$(x).scrollLeft=b.offsetLeft-$(x).offsetLeft-60}
  $("map").setAttribute("viewBox",v[1]);$("map").style.maxWidth=vb[3]>vb[2]*.8?"520px":"";
  const cls=c=>`${n[c]?"l"+lv(n[c]):""} ${sel===c?"sel":""}`,lab=o=>`role="button" aria-label="${E(o.n)}${n[o.c]?`、${n[o.c]}本`:""}"`;
- const land=M.data.filter(o=>o.d).sort((a,b)=>(sel===a.c)-(sel===b.c));
+ const land=WORLD_MAP.filter(o=>o.d).sort((a,b)=>(sel===a.c)-(sel===b.c));
  $("map").innerHTML=land.map(o=>`<path d="${o.d}" ${o.c?`data-c="${E(o.c)}" class="${cls(o.c)}" ${lab(o)}${n[o.c]?' tabindex="0"':""}`:""}/>`).join("")
-  +M.data.filter(o=>n[o.c]&&Math.sqrt(o.a)/px<11).map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${(5.500*px).toFixed(2)}" data-c="${E(o.c)}" class="${cls(o.c)}"/>`).join("");
- drawPlace(l,n,M,m)}
-function drawPlace(l,n,M,m){const nameOf=c=>M.data.find(o=>o.c===c)?.n||C[c]||c;let h="";
- if(sel){const a=l.filter(r=>place(r,m)===sel).sort(byNew);h=`<h2>${E(nameOf(sel))}　${a.length?a.length+"本":""}</h2><ul>${a.map(r=>`<li><button data-open="${E(r.id)}">${glass(r)}<span><b>${E(r.name)}</b><br><span class="sub">${E(sub(r,true))}</span></span><span class="stars">${r.star?"★"+(+r.star):""}</span></button></li>`).join("")}</ul><button class="ghost" data-addland="${E(sel)}">${E(nameOf(sel))}のお酒を足す</button>`}
+  +WORLD_MAP.filter(o=>n[o.c]&&Math.sqrt(o.a)/px<11).map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${(5.500*px).toFixed(2)}" data-c="${E(o.c)}" class="${cls(o.c)}"/>`).join("");
+ drawPlace(l,n)}
+function drawPlace(l,n){const nameOf=c=>WORLD_MAP.find(o=>o.c===c)?.n||C[c]||c;let h="";
+ if(sel){const a=l.filter(r=>place(r)===sel).sort(byNew);h=`<h2>${E(nameOf(sel))}　${a.length?a.length+"本":""}</h2><ul>${a.map(r=>`<li${isS(r)?` data-th="${GROUPS[gr(r)].th}"`:""}><button data-open="${E(r.id)}">${glass(r)}<span><b>${E(r.name)}</b><br><span class="sub">${E(sub(r,true))}</span></span><span class="stars">${r.star?"★"+(+r.star):""}</span></button></li>`).join("")}</ul><button class="ghost" data-addland="${E(sel)}">${E(nameOf(sel))}のお酒を足す</button>`}
  const o=Object.entries(n).sort((a,b)=>b[1]-a[1]);
- h+=o.length?`<h3 style="margin:${sel?28:0}px 0 10px">出会った${m==="world"?"国":"県"}</h3><div class="chips">${o.map(([c,x])=>`<button data-land="${E(c)}" aria-pressed="${sel===c}">${E(nameOf(c))} ${x}</button>`).join("")}</div>`:sel?"":`<h2>${ready?"最初の1本を記録しましょう":"読み込んでいます"}</h2>${ready?'<p style="margin:8px 0 16px">飲んだお酒の国に、色がつきます。</p><button class="main" data-add>お酒を記録する</button>':""}`;
+ h+=o.length?`<h3 style="margin:${sel?28:0}px 0 10px">出会った国</h3><div class="chips">${o.map(([c,x])=>`<button data-land="${E(c)}" aria-pressed="${sel===c}">${E(nameOf(c))} ${x}</button>`).join("")}</div>`:sel?"":`<h2>${ready?"最初の1本を記録しましょう":"読み込んでいます"}</h2>${ready?'<p style="margin:8px 0 16px">飲んだお酒の国に、色がつきます。</p><button class="main" data-add>お酒を記録する</button>':""}`;
  $("pl").innerHTML=h}
 /* 小さな国も押せるように、押した所に国がなければ、まわりをさがす */
 $("map").onclick=e=>{const at=(x,y)=>document.elementFromPoint(x,y)?.closest?.("#map [data-c]")?.dataset.c;let c=e.target.dataset.c;if(e.type==="click"&&!c)for(let r=5;r<=17&&!c;r+=4)for(let a=0;a<12&&!c;a++)c=at(e.clientX+r*Math.cos(a*Math.PI/6),e.clientY+r*Math.sin(a*Math.PI/6));sel=c&&c!==sel?c:"";drawMap()};
 $("map").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.c){e.preventDefault();const c=sel=e.target.dataset.c;drawMap();document.querySelector(`#map [data-c="${c}"]`)?.focus()}};
-$("leg").innerHTML=STEP.map((s,i)=>`<div><i style="background:${["#fbe4e2","#f3b3b6","#e57488","#c22a52","#7d0d33;outline:1px solid #fbe4e2"][i]}"></i>${s}本${i?"〜":""}</div>`).join("");
+$("leg").innerHTML=STEP.map((s,i)=>`<div><i style="background:var(--l${i+1})${i===4?";outline:1px solid var(--l2)":""}"></i>${s}本${i?"〜":""}</div>`).join("");
 
 /* ---------- ノート ---------- */
 const fv=(r,f)=>{const v=r[f.k];return Array.isArray(v)?v.filter(x=>typeof x==="string").join("、"):v==null||v===""||typeof v==="object"?"":v+(f.unit||"")};
-const sub=(r,noLand)=>[K(r).name,noLand&&!PARTS[r.country]?"":K(r).map==="japan"?str(r.pref):landName(r),...K(r).fields.map(f=>fv(r,f))].filter(Boolean).join("・");
-function drawList(){if(listKind&&!groups().includes(listKind))listKind="";kindChips("lk",listKind,"lk");const w=$("q").value.trim().split(/\s+/).map(nm).filter(Boolean),s=$("sort").value,A=V();
- const l=A.filter(r=>(!listKind||gr(r)===listKind)&&(()=>{const t=nm([r.name,GROUPS[gr(r)].name,sub(r),r.memo,jd(r.date)].join(" "));return w.every(x=>t.includes(x))})()).sort(byNew);
+const sub=(r,noLand)=>isS(r)?SK.sub(r):[K(r).name,noLand&&!PARTS[r.country]?"":landName(r),...K(r).fields.map(f=>fv(r,f))].filter(Boolean).join("・");
+function drawList(){kindChips("lk");const w=$("q").value.trim().split(/\s+/).map(nm).filter(Boolean),s=$("sort").value,A=V().filter(inCat);
+ const l=A.filter(r=>{const t=nm([r.name,GROUPS[gr(r)].name,sub(r),r.memo,jd(r.date),isS(r)?SK.text(r)+landName(r):""].join(" "));return w.every(x=>t.includes(x))}).sort(byNew);
  if(s==="star")l.sort((a,b)=>(b.star||0)-(a.star||0));if(s==="land"){const n={};l.forEach(r=>{const p=landName(r);n[p]=(n[p]||0)+1});l.sort((a,b)=>!landName(a)-!landName(b)||n[landName(b)]-n[landName(a)]||landName(a).localeCompare(landName(b),"ja"))}
- $("list").innerHTML=l.length?l.map(r=>`<article class="card" data-open="${E(r.id)}">${isImg(r.photo)?`<img src="${r.photo}" alt="">`:glass(r)}<div><button class="t" data-open="${E(r.id)}"><h3>${E(r.name)}</h3><span class="sub">${E(sub(r))}</span></button>${r.star?`<div class="stars" aria-label="★${+r.star}">${"★".repeat(+r.star)}</div>`:""}${r.memo?`<p class="memo">${E(r.memo)}</p>`:""}<p class="sub">${jd(r.date)}</p></div></article>`).join(""):`<p class="sub">${A.length?"見つかりませんでした。":ready?"まだ記録がありません。＋から足せます。":""}</p>`}
+ $("list").innerHTML=l.length?l.map(r=>isS(r)?`<div class="skc" data-th="${GROUPS[gr(r)].th}"><article class="card" data-open="${E(r.id)}">${isImg(r.photo)?`<img src="${r.photo}" alt="">`:glass(r)}<div><button class="t" data-open="${E(r.id)}"><h3>${E(r.name)}</h3><span class="mk">${isImg(r.photo)?glass(r):""}${E(K(r).name)}</span> <span class="sub">${E(SK.sub(r).split("・").filter(x=>x!==K(r).name).join("・"))}</span></button>${r.star?`<div class="stars" aria-label="★${+r.star}">${"★".repeat(+r.star)}</div>`:""}${r.memo?`<p class="memo">${E(r.memo)}</p>`:""}<p class="sub">${[jd(r.date),r.drinks?.length?r.drinks.length+"回飲んだ":""].filter(Boolean).join("・")}</p>${kd(r)==="shochu"&&r.done?`<button class="ghost" style="font-size:14px;margin-top:6px" data-back="${E(r.id)}">飲みきり → 棚に戻す</button>`:""}</div></article></div>`:`<article class="card" data-open="${E(r.id)}">${isImg(r.photo)?`<img src="${r.photo}" alt="">`:glass(r)}<div><button class="t" data-open="${E(r.id)}"><h3>${E(r.name)}</h3><span class="sub">${E(sub(r))}</span></button>${r.star?`<div class="stars" aria-label="★${+r.star}">${"★".repeat(+r.star)}</div>`:""}${r.memo?`<p class="memo">${E(r.memo)}</p>`:""}<p class="sub">${jd(r.date)}</p></div></article>`).join(""):`<p class="sub">${A.length?"見つかりませんでした。":ready?"まだ記録がありません。＋から足せます。":""}</p>`}
 $("q").oninput=$("sort").onchange=drawList;
 
-function draw(){drawMap();drawList();
- const o=Object.keys(KINDS).filter(k=>KINDS[k].opt&&KINDS[k].ready!==false);$("optbox").hidden=!o.length;$("opt").innerHTML=o.map(k=>`<label><input type="checkbox" value="${k}"${on.has(k)?" checked":""}><span>${E(KINDS[k].name)}</span></label>`).join("")}
-$("opt").onchange=e=>{e.target.checked?on.add(e.target.value):on.delete(e.target.value);ls.s("kinds",[...on].join());draw()};
-function show(t){for(const v of["map","list","set"])$("v-"+v).hidden=v!==t;document.querySelectorAll("nav [data-v]").forEach(b=>b.dataset.v===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));if(t==="map")drawMap();scrollTo(0,0)}
+function draw(quiet){if(cat&&!groups().includes(cat))cat="";SK.sync(R.filter(isS),ready,{sho:usable("shochu"),cat,quiet:quiet===true});theme();drawMap();drawList();
+ $("opt").innerHTML=Object.keys(KINDS).filter(k=>KINDS[k].opt).map(k=>{const n=R.filter(r=>kd(r)===k).length;return`<div><h3>${E(KINDS[k].name)}</h3><div class="chips">${[["","使わない"],["1",KINDS[k].name+"も記録する"]].map(([v,x])=>`<label><input type="radio" name="opt-${k}" data-opt="${k}" value="${v}"${on.has(k)===!!v?" checked":""}><span>${E(x)}</span></label>`).join("")}</div>${!on.has(k)&&n?`<p class="sub">${n}件の記録を隠しています。消えてはいません。</p>`:""}</div>`}).join("")}
+const setOpt=(k,v)=>{v?on.add(k):on.delete(k);ls.s("kinds",[...on].join())};
+$("opt").onchange=e=>{const k=e.target.dataset.opt;setOpt(k,!!e.target.value);draw(true);$("opt").querySelector(`[data-opt="${k}"]:checked`)?.focus({preventScroll:true})};
+function show(t){tab=t;for(const v of["map","list","award","set"])$("v-"+v).hidden=v!==t;document.querySelectorAll("nav [data-v]").forEach(b=>b.dataset.v===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));if(t==="map")drawMap();scrollTo(0,0)}
 document.addEventListener("touchstart",()=>{},{passive:true});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-v],[data-open],[data-mk],[data-lk],[data-mv],[data-land],[data-addland],[data-add]");if(!b)return;const d=b.dataset;
- if(d.v)show(d.v);else if(d.mk!=null){mapKind=d.mk;sel="";drawMap()}else if(d.lk!=null){listKind=d.lk;drawList()}else if(d.mv!=null){view[curMap()]=+d.mv;drawMap()}
- else if(d.land!=null){sel=sel===d.land?"":d.land;drawMap()}else if(d.open){const r=R.find(x=>x.id===d.open);if(r)open(r)}
- else{const m=curMap(),g=mapKind||groups()[0];open(fresh(g,d.addland?(m==="world"?{country:d.addland}:{pref:d.addland}):{}),true)}});
-$("add").onclick=()=>open(fresh(!$("v-map").hidden&&mapKind||!$("v-list").hidden&&listKind||groups()[0]),true);
+document.addEventListener("click",e=>{if(e.target.closest("summary,.nomi .chips"))return;const b=e.target.closest("[data-v],[data-open],[data-drink],[data-empty],[data-back],[data-cat],[data-ar],[data-mv],[data-land],[data-addland],[data-add]");if(!b)return;const d=b.dataset;
+ if(d.v)show(d.v);else if(d.cat!=null)setCat(d.cat);else if(d.ar){area[cat]=d.ar;sel="";theme();drawMap()}else if(d.mv!=null){view=+d.mv;drawMap()}
+ else if(d.land!=null){sel=sel===d.land?"":d.land;drawMap()}else if(d.open){const r=R.find(x=>x.id===d.open);if(r)openAny(r)}
+ else if(d.addland)start(cat||lastG(),d.addland);else if(d.add!=null)start(cat||lastG())});
+/* 最初に選ばれている分類は、前回記録したもの */
+const lastG=()=>{const g=ls.g("last");if(groups().includes(g))return g;const r=V().filter(r=>!r.src).sort((a,b)=>(b.at||0)-(a.at||0))[0];return r?gr(r):groups()[0]};
+const start=(g,land)=>{const k=firstOf(g);openAny(KINDS[k].screen?SK.fresh(k):fresh(g,land?{country:land}:{}),true)};
+/* 種類に合った入力画面を開く。carry は、種類を選び直して別の画面から移ってきたとき */
+const openAny=(r,n,carry)=>K(r).screen?SK.open(r,n,carry):open(r,n,carry);
+$("add").onclick=()=>start(cat||lastG());
 
 /* ---------- 入力 ----------
    1件の形：{id, kind, name, country, pref, star, memo, date, photo, taste, at:作った日時, updated:直した日時, …種類ごとの項目}
@@ -254,18 +282,20 @@ const form=$("form"),FX=()=>KINDS[F.kind].fields,fresh=(g,o={})=>{const k=firstO
 const opts=a=>[...new Set(a)].map(x=>`<option value="${E(x)}">`).join(""),mine=k=>V().map(r=>r[k]).filter(x=>typeof x==="string"&&x);
 $("country").innerHTML='<option value="">ほかの国から選ぶ</option>'+Object.entries(C).sort((a,b)=>a[1].localeCompare(b[1],"ja")).map(([c,n])=>`<option value="${c}">${E(n)}</option>`).join("");
 $("st").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="★${i}">★</button>`).join("");
-function open(r,isNew){F=structuredClone(r);const k0=F.kind;F.kind=kd(F);F._new=isNew;F._a={};F._last={};if(F.kind!==k0){F._k0=k0;F._k1=F.kind}form.reset();$("name").value=str(F.name);$("memo").value=str(F.memo);$("date").value=isD(F.date)?F.date:"";$("dt").textContent=isNew?"お酒を記録":"記録を直す";$("del").hidden=!isNew?false:true;fill();B0=now();saveBtn();$("save").disabled=false;if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0}
+function open(r,isNew,carry){F=structuredClone(r);const k0=F.kind;F.kind=kd(F);F._new=isNew;F._a={};F._last??={};F._mv=!!carry;if(F.kind!==k0){F._k0=k0;F._k1=F.kind}form.reset();$("name").value=str(F.name);$("memo").value=str(F.memo);$("date").value=isD(F.date)?F.date:"";$("dt").textContent=isNew?"お酒を記録":"記録を直す";$("del").hidden=!isNew?false:true;fill();if(carry)fromName();B0=now();saveBtn();$("save").disabled=false;if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0}
+/* 種類を選ぶ所。日本酒の画面(p="s-")でも同じものを使う */
+function kindBox(p,F){const g=KINDS[F.kind].group,ks=gkinds(g);if(!ks.includes(F.kind))ks.push(F.kind);
+ $(p+"c-group").innerHTML=groups().map(x=>`<label><input type="radio" name="grp" value="${x}"${x===g?" checked":""}><span>${E(GROUPS[x].name)}</span></label>`).join("");
+ $(p+"kfs").hidden=ks.length<2;$(p+"kfs").querySelector("legend").textContent=GROUPS[g].name+"の種類";$(p+"c-kind").innerHTML=ks.map(x=>`<label><input type="radio" name="kind" value="${x}"${x===F.kind&&!F._un?" checked":""}><span>${E(KINDS[x].name)}</span></label>`).join("")}
 /* 種類に合わせて項目を並べる */
-function fill(){const k=KINDS[F.kind],g=k.group,ks=gkinds(g);
- $("c-group").innerHTML=groups().map(x=>`<label><input type="radio" name="grp" value="${x}"${x===g?" checked":""}><span>${E(GROUPS[x].name)}</span></label>`).join("");
- $("kfs").hidden=ks.length<2;$("kfs").querySelector("legend").textContent=GROUPS[g].name+"の種類";$("c-kind").innerHTML=ks.map(x=>`<label><input type="radio" name="kind" value="${x}"${x===F.kind&&!F._un?" checked":""}><span>${E(KINDS[x].name)}</span></label>`).join("");$("name").placeholder="例："+k.ex;$("dl-name").innerHTML=opts(V().filter(r=>kd(r)===F.kind).map(r=>r.name));
- $("cfs").querySelector("legend").textContent=k.map==="japan"?"都道府県":"国";
- $("country").hidden=k.map==="japan";$("c-land").hidden=false;landChips();
+function fill(){const k=KINDS[F.kind];
+ kindBox("",F);$("name").placeholder="例："+k.ex;$("dl-name").innerHTML=opts(V().filter(r=>kd(r)===F.kind).map(r=>r.name));
+ landChips();
  $("fields").innerHTML=k.fields.map(f=>{const v=F[f.k],id="f-"+f.k,cl=f.wide?' class="w"':"";
   if(f.type==="chips"||f.type==="multi"){const h=[].concat(v??[]).filter(x=>typeof x==="string"&&x),m=f.type==="multi";return`<fieldset${cl}><legend>${E(f.label)}</legend><div class="chips">${[...new Set([...f.list,...h])].map(x=>`<label><input type="${m?"checkbox":"radio"}" name="${id}" value="${E(x)}"${h.includes(x)?" checked":""}><span>${f.tint?.[x]?`<i style="width:14px;height:14px;border-radius:50%;background:${f.tint[x]};border:1px solid #0003"></i>`:""}${E(x)}</span></label>`).join("")}</div></fieldset>`}
   const c=[...(mine(f.k)),...(f.list||[]),...Object.keys(f.land||{})];return`<div${cl}><label class="l" for="${id}">${E(f.label)}${f.unit?`（${f.unit}）`:""}</label><input id="${id}" name="${id}" value="${E(typeof v==="object"?"":v??"")}" ${f.type==="num"?`type="number" inputmode="numeric" min="${f.min??0}" max="${f.max??9999}" step="any" placeholder="${f.ph?"例："+f.ph:""}"`:`maxlength="80"${c.length?` list="dl-${f.k}"`:""}`}>${c.length&&f.type!=="num"?`<datalist id="dl-${f.k}">${opts(c)}</datalist>`:""}</div>`}).join("");
  $("fields").hidden=!k.fields.length;$("tst").hidden=!k.axes;if(k.axes)$("hx").innerHTML="";paint()}
-function landChips(){const k=KINDS[F.kind];if(k.map==="japan"){$("c-land").innerHTML=`<select id="pref" aria-label="都道府県" style="width:100%"><option value="">わからない</option>${JAPAN_MAP.map(o=>`<option${o.c===F.pref?" selected":""}>${o.c}</option>`).join("")}</select>`;$("pref").onchange=e=>{F.pref=e.target.value;saveBtn()};return}
+function landChips(){const k=KINDS[F.kind];
  const n={};V().filter(r=>kd(r)===F.kind&&C[r.country]).forEach(r=>n[r.country]=(n[r.country]||0)+1);const a=[...new Set([...Object.keys(n).sort((x,y)=>n[y]-n[x]).slice(0,3),...(k.lands||[])])].slice(0,7);if(C[F.country]&&!a.includes(F.country))a.push(F.country);
  $("c-land").innerHTML=a.map(c=>`<button type="button" data-cc="${c}" aria-pressed="${c===F.country}">${E(C[c])}</button>`).join("");$("country").value=""}
 const setLand=(c,auto)=>{F._def="";F.country=c;F._a.country=auto?c:"";landChips();saveBtn()};
@@ -274,20 +304,28 @@ const val=f=>{const a=[...form.querySelectorAll(`[name="f-${f.k}"]`)];return f.t
 /* 画面の中身を F に写す。空にした項目は消す。画面にない項目には触らない */
 function collect(){F.name=$("name").value.trim();F.memo=$("memo").value.trim();F.date=$("date").value;FX().forEach(f=>{const v=val(f);if(v===""||Array.isArray(v)&&!v.length)delete F[f.k];else F[f.k]=f.type==="num"&&isFinite(+v)?+v:v})}
 const now=()=>{const o={n:$("name").value.trim(),m:$("memo").value.trim(),d:$("date").value,c:F.country||"",p:F.pref||"",s:F.star||0,ph:F.photo||"",t:JSON.stringify(F.taste||null),k:F._new?"":F.kind,a:JSON.stringify(F.alt||null)};FX().forEach(f=>{const v=String(val(f));if(v)o["f-"+f.k]=v});return JSON.stringify(o)};
-const dirty=()=>F&&now()!==B0;function saveBtn(){if(!F)return;const s=F._new||dirty();$("save").hidden=!s;$("close2").hidden=s}
+/* 画面を移ってきたとき：元の記録と、中身そのものを比べる */
+const flat=(r,n)=>JSON.stringify(Object.keys(r).filter(k=>k[0]!=="_"&&!["alt","alts","updated",...(n?["id","kind","date","at","country"]:[])].includes(k)&&r[k]!==""&&r[k]!=null&&r[k]!==0&&!(Array.isArray(r[k])&&!r[k].length)).sort().map(k=>[k,r[k]])),moved=F=>{const o=F._new?{}:R.find(x=>x.id===F.id)||{};return flat(F,F._new)!==flat(o,F._new)||F._back!==undefined&&(F._back||"")!==(F._b0||"")};
+const dirty=()=>F&&(F._mv?(collect(),moved(F)):now()!==B0);function saveBtn(){if(!F)return;const s=F._new||dirty();$("save").hidden=!s;$("close2").hidden=s}
 for(const k of["input","change","click"])form.addEventListener(k,()=>requestAnimationFrame(saveBtn));
 /* 種類を変えたら、書いた内容を残したまま項目を入れ替える。
    前の種類だけの項目は F に残り、味わいは alt[種類] によける。どちらも選び直すと元に戻る。
    はじめから入っていただけの国（テキーラのメキシコ）は、触っていなければ外す */
-function setKind(b,un){collect();const a=F.kind;if(!F._un)F._last[KINDS[a].group]=a;F._un=!!un;if(a!==b){if(F.country&&F.country===F._def)delete F.country;F._def="";
-  if(F.taste){(F.alt??={})[a]=F.taste;delete F.taste}F.kind=b;if(F.alt?.[b]){if(KINDS[b].axes)F.taste=F.alt[b];delete F.alt[b]}if(F.alt&&!Object.keys(F.alt).length)delete F.alt;
-  if(KINDS[b].country&&!F.country)F.country=F._def=KINDS[b].country}
- fill();fromName();saveBtn()}
-$("c-group").onchange=e=>{const g=e.target.value,l=F._last[g];setKind(l||firstOf(g),!l&&gkinds(g).length>1);$("c-group").querySelector(":checked")?.focus({preventScroll:true})};
-$("c-kind").onchange=e=>{setKind(e.target.value);$("c-kind").querySelector(":checked")?.focus({preventScroll:true})};
+const SPLIT=["age","words","type"],SPL2=["_temp","_ves"];
+function setKind(b,un,f){const s=!!f;if(!s)collect();else F=f;const a=F.kind,A=KINDS[a],B=KINDS[b];if(!F._un)F._last[A.group]=a;F._un=!!un;
+ if(a!==b){if(F.country&&F.country===F._def)delete F.country;F._def="";
+  if(F.taste){(F.alt??={})[a]=F.taste;delete F.taste}F.kind=b;if(F.alt?.[b]){if(B.axes)F.taste=F.alt[b];delete F.alt[b]}if(F.alt&&!Object.keys(F.alt).length)delete F.alt;
+  /* 同じ名前で中身が違う項目は、種類ごとによけておく */
+  for(const[box,ks]of[["alts",SPLIT],["_alts",SPL2]]){const o=F[box]??={};for(const k of ks)if(F[k]!=null&&F[k]!==""&&!(Array.isArray(F[k])&&!F[k].length)){(o[a]??={})[k]=F[k]}for(const k of ks)delete F[k];Object.assign(F,o[b]);delete o[b];if(!Object.keys(o).length)delete F[box]}
+  if(B.country&&!F.country)F.country=F._def=B.country}
+ if(!s&&!B.screen){fill();fromName();saveBtn();return}
+ const x=F;F=null;if(s)SK.shut();else $("dlg").close();openAny(x,x._new,true)}
+for(const p of["","s-"]){const src=()=>p?SK.collect():null,cur=()=>p?SK.collect():F;
+ $(p+"c-group").onchange=e=>{const g=e.target.value,l=cur()._last?.[g];setKind(l||firstOf(g),!l&&gkinds(g).length>1,src())};
+ $(p+"c-kind").onchange=e=>setKind(e.target.value,false,src())}
 /* 名前から入れられるものを入れる。自分で書いた所は変えない */
 const setF=(f,v)=>{const x=$("f-"+f.k);if(!x)return;if(!x.value||x.value===F._a[f.k]){x.value=v;F._a[f.k]=String(v)}};
-const fromLand=(f,v)=>{const c=f.land?.[v];if(!c)return;if(KINDS[F.kind].map==="world"&&(!F.country||F.country===F._a.country))setLand(c,true)};
+const fromLand=(f,v)=>{const c=f.land?.[v];if(!c)return;if(!F.country||F.country===F._a.country)setLand(c,true)};
 function fromName(){const s=$("name").value,n=nm(s);if(n.length<2)return;const o=V().filter(r=>kd(r)===F.kind&&nm(r.name)===n&&r.id!==F.id).sort(byNew)[0];if(o){if(o.country&&(!F.country||F.country===F._a.country))setLand(o.country,true);FX().forEach(f=>{if(f.type==="text"&&str(o[f.k]))setF(f,o[f.k])})}
  FX().forEach(f=>{if(f.find){const h=[...(f.list||[]),...Object.keys(f.land||{})].filter(x=>n.includes(nm(x))).sort((a,b)=>b.length-a.length)[0];if(h){setF(f,h);fromLand(f,h)}}if(f.re){const m=s.normalize("NFKC").match(f.re);if(m)setF(f,m[1])}})}
 $("name").oninput=fromName;$("fields").addEventListener("input",e=>{const f=FX().find(x=>"f-"+x.k===e.target.name);if(f){F._a[f.k]="";fromLand(f,e.target.value.trim())}});
@@ -296,8 +334,10 @@ $("st").onclick=e=>{const s=+e.target.dataset.s;if(s){F.star=F.star===s?0:s;pain
 /* 写真：長い辺を900にちぢめて記録の中に入れる */
 $("pick").onclick=()=>{if(!isImg(F.photo))return $("pfile").click();$("bimg").src=F.photo;$("big").showModal()};$("bre").onclick=()=>{$("big").close();$("pfile").click()};$("bcl").onclick=()=>$("big").close();$("unpick").onclick=()=>{delete F.photo;paint()};
 $("pfile").onchange=e=>{const f=e.target.files[0],cur=F;e.target.value="";if(!f)return;const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);cur.photo=c.toDataURL("image/jpeg",.75);URL.revokeObjectURL(u);if(F===cur)paint()};i.onerror=()=>toast("この写真は読み込めませんでした");i.src=u};
-form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name){$("name").focus();return}$("save").disabled=true;const r=Object.fromEntries(Object.entries(F).filter(([k])=>k[0]!=="_"));for(const k of["star","country","pref","memo","date","photo"])if(!r[k])delete r[k];if(F._k0&&r.kind===F._k1)r.kind=F._k0;if(F._new)r.at=Date.now();
- const g=gr(r),m=GROUPS[g].map,p=place(r,m);if(p){if(mapKind&&mapKind!==g)mapKind="";if(m!==curMap())mapKind=g;sel=p}
+/* 保存した分類へ画面を移し、次の最初の分類として覚える */
+function saved(r){const g=gr(r);ls.s("last",g);if(cat&&cat!==g){cat=g;ls.s("cat",g)}sel=place(r)}
+form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name){$("name").focus();return}$("save").disabled=true;const r=Object.fromEntries(Object.entries(F).filter(([k])=>k[0]!=="_"));for(const k of["star","country","pref","memo","date","photo"])if(!r[k])delete r[k];if(F._k0&&r.kind===F._k1)r.kind=F._k0;if(F._new)r.at=Date.now();for(const k of["words","drinks"])if(Array.isArray(r[k])&&!r[k].length)delete r[k];if(F._back)try{await store.putFile("back:"+r.id,F._back);r.back=true}catch{toast("裏ラベルの写真を保存できませんでした");$("save").disabled=false;return}else if(F._back===null)delete r.back;
+ saved(r);
  if(await put(r)){$("dlg").close();toast("保存しました")}else $("save").disabled=false};
 async function closeForm(){if(!dirty())return $("dlg").close();const a=await ask("保存しますか？",F._new?"入力した内容は、まだ保存されていません。":"直した内容は、まだ保存されていません。",["保存する","保存しないで閉じる","入力に戻る"]);if(a===0)form.requestSubmit($("save"));else if(a===1)$("dlg").close()}
 $("close").onclick=$("close2").onclick=closeForm;$("dlg").oncancel=e=>{if(e.target===$("dlg")){e.preventDefault();closeForm()}};$("dlg").onclose=e=>{if(e.target===$("dlg"))F=null};
@@ -323,24 +363,56 @@ $("lv").onclick=e=>{const b=e.target.closest("[data-lv]");if(!b)return;const [i,
  el.onkeydown=e=>{const i=e.target.dataset?.ax,s={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[e.key];if(i==null||!s)return;e.preventDefault();const v=get();v[i]=Math.min(1,Math.max(0,Math.round((v[i]+s)*100)/100));hex();saveBtn()}}
 
 /* ---------- バックアップ ---------- */
-$("out").onclick=async()=>{try{const data=JSON.stringify({app:"osake-note",version:1,made:new Date().toISOString(),notes:R,files:await store.files()});await saveFile(`osake-backup-${day()}.json`,data)}catch{toast("書き出せませんでした")}};
+$("out").onclick=async()=>{try{const data=JSON.stringify({app:"osake-note",version:1,made:new Date().toISOString(),notes:R,files:Object.fromEntries(Object.entries(await store.files()).filter(([k])=>k.startsWith("back:")&&R.some(r=>r.back&&"back:"+r.id===k))),wish:SK.wishes(),gone:GONE});await saveFile(`osake-backup-${day()}.json`,data)}catch{toast("書き出せませんでした")}};
 $("in").onclick=()=>$("file").click();
 /* 読み込み：番号が同じなら、更新日時が新しい方を残す。何度読み込んでも増えない。知らない項目もそのまま入れる */
 $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}
- if(j?.app==="sake-note")return toast("日本酒ノートの記録は、まだ取り込めません");if(j?.app!=="osake-note"||!Array.isArray(j.notes))return toast("このファイルは読み込めませんでした");
+ if(j?.app==="sake-note")return fromSake(j);if(j?.app!=="osake-note"||!Array.isArray(j.notes))return toast("このファイルは読み込めませんでした");
  let add=0,up=0;for(const x of j.notes){if(!x||typeof x!=="object"||!/^[\w:.-]{1,100}$/.test(str(x.id))||!str(x.name).trim())continue;const r={...x,kind:str(x.kind)||"other",star:Math.min(5,Math.max(0,x.star|0)),at:+x.at||0,updated:+x.updated||0};if(r.photo!=null&&!isImg(r.photo))delete r.photo;
   const o=R.find(y=>y.id===r.id);if(o&&(o.updated||0)>=r.updated)continue;if(!await put(r,true))return;o?up++:add++}
  if(j.files&&typeof j.files==="object")for(const [k,v] of Object.entries(j.files))if(isImg(v))try{await store.putFile(k,v)}catch{}
+ if(Array.isArray(j.wish))await addWish(j.wish);if(Array.isArray(j.gone)){GONE=[...new Set([...GONE,...j.gone.filter(x=>typeof x==="string")])].filter(x=>!R.some(r=>r.id===x));await store.putFile("gone",GONE).catch(()=>{})}
+ if(R.some(r=>kd(r)==="shochu")&&!on.has("shochu"))setOpt("shochu",true);draw(true);
  toast(add||up?[add?`${add}件を足しました`:"",up?`${up}件を新しくしました`:""].filter(Boolean).join("。"):"新しい記録はありませんでした")};
+const addWish=async l=>{const s=v=>typeof v==="string"?v.slice(0,80):"",W=SK.wishes(),a=l.filter(w=>w&&s(w.n)).map((w,i)=>({id:+w.id||Date.now()+i,n:s(w.n),p:s(w.p),k:s(w.k)})).filter(w=>!GONE.includes("wish:"+w.id)&&!W.some(x=>x.id===w.id)&&!SK.wished(w));if(a.length)await SK.setWishes([...W,...a]);return a.length};
+/* 日本酒ノートから取り込む。番号は "sake-note:もとの番号"。日本酒ノートには直した日時が無いので、
+   もとの中身の印(src.sig)で「日本酒ノートの側が変わったか」、src.put で「お酒ノートの側で直したか」を見分ける。くわしくは DATA.md */
+const canon=v=>Array.isArray(v)?"["+v.map(canon).join()+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join()+"}":JSON.stringify(v)??"null";
+const sigOf=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)+s.length.toString(36)};
+let busy=false;
+async function fromSake(j){if(busy)return;if(!ready)return toast("まだ記録を読み込んでいます");if(!Array.isArray(j.notes))return toast("このファイルは読み込めませんでした");busy=true;try{await fromSake2(j)}finally{busy=false}}
+async function fromSake2(j){const B=j.backs&&typeof j.backs==="object"?j.backs:{},add=[],up=[],both=[];let same=0,skip=0,bad=0,noBack=0;const ids=new Set;
+ for(const x of j.notes){if(!x||typeof x!=="object"||!/^[\w-]{1,60}$/.test(str(x.id))||!str(x.name).trim()||ids.has(x.id)){bad++;continue}ids.add(x.id);
+  const id="sake-note:"+x.id,img=isImg(B[x.id])?B[x.id]:"",sig=sigOf(canon(x)+img),o=R.find(r=>r.id===id);
+  if(!o&&GONE.includes(id)){skip++;continue}
+  if(o&&o.src?.sig===sig){same++;continue}
+  const r=SK.clean({...structuredClone(x),id,kind:x.kind==="焼酎"?"shochu":"sake",star:Math.min(5,Math.max(0,x.star|0)),at:+x.at||0,src:{app:"sake-note",id:x.id,sig}});if(r.photo!=null&&!isImg(r.photo))delete r.photo;delete r.back;if(img)r.back=true;else if(x.back)noBack++;
+  (o?o.updated===o.src?.put?up:both:add).push({r,img,o})}
+ const W=SK.wishes(),wn=(Array.isArray(j.wish)?j.wish:[]).filter(w=>w&&str(w.n)&&!GONE.includes("wish:"+w.id)&&!W.some(x=>x.id===+w.id)&&!SK.wished({n:str(w.n),p:str(w.p)})).length;
+ const cnt=(l,k)=>l.filter(z=>z.r.kind===k).length,num=l=>[["sake","日本酒"],["shochu","焼酎"]].map(([k,n])=>cnt(l,k)?`${n} ${cnt(l,k)}件`:"").filter(Boolean).join("、"),line=(t,n)=>n?`${t}：${n}`:"",rest=[line("前に取り込んだまま",same?same+"件":""),line("お酒ノートで消したので入れない",skip?skip+"件":""),line("読めなかった記録",bad?bad+"件":""),line("裏ラベルの写真がファイルに無かった",noBack?noBack+"件":"")];
+ if(!add.length&&!up.length&&!both.length&&!wn){await ask("新しく取り込むものはありません",rest.filter(Boolean).join("\n")||"このファイルには記録がありませんでした。",["閉じる"]);return}
+ if(await ask("日本酒ノートから取り込みますか？",[line("新しく足す",num(add)),line("日本酒ノートで直した内容に変える",num(up)),line("両方で直してあるので、このあと聞く",num(both)),line("飲みたい",wn?wn+"件":""),...rest,"お酒ノートに今ある記録は消えません。"].filter(Boolean).join("\n"),["取り込む","やめる"])!==0)return;
+ const go=[...add,...up],mine=[];let left=0;
+ const NM={name:"銘柄",star:"★",memo:"ひとこと",pref:"県",kura:"蔵元",type:"種類",drinks:"飲み方の記録",words:"感想の言葉",photo:"表の写真",back:"裏の写真",shop:"お店",opened:"開封日",btl:"瓶詰め",met:"出会い方",done:"飲みきり",label:"裏ラベルの文字"},show1=(r,k)=>k==="drinks"?(r.drinks?.length||0)+"回":k==="photo"||k==="back"?(r[k]?"あり":"なし"):Array.isArray(r[k])?r[k].join("・")||"なし":String(r[k]||"なし").slice(0,40);
+ for(const z of both){const d=Object.keys(NM).filter(k=>canon(z.r[k]||0)!==canon(z.o[k]||0)&&!(Array.isArray(z.r[k])&&!z.r[k].length&&!z.o[k])),t=x=>d.slice(0,5).map(k=>`${NM[k]} ${show1(x,k)}`).join("、")||"こまかい項目";
+  const a=await ask(`「${z.r.name}」は両方で直してあります`,`日本酒ノート：${t(z.r)}\n\nお酒ノート：${t(z.o)}${z.o.updated?`（${jd(day(new Date(z.o.updated)))}に直した）`:""}`,["日本酒ノートの内容にする","お酒ノートの内容を残す","あとで決める"],-1);if(a===0)go.push(z);else if(a===1)mine.push(z);else left++}
+ /* 写真→記録の順に1件ずつ書く。途中で止まっても、もう一度取り込めば続きから入る */
+ let n=0,err=false;const T=Date.now();for(const z of go)try{if(z.img)await store.putFile("back:"+z.r.id,z.img);z.r.updated=T;z.r.src.put=T;await store.put(z.r);R=R.filter(o=>o.id!==z.r.id).concat(z.r);z.ok=true;n++}catch{err=true;break}
+ if(!err)for(const z of mine){const o={...z.o,src:{...z.o.src,sig:z.r.src.sig}};try{await store.put(o);R=R.filter(x=>x.id!==o.id).concat(o)}catch{}}
+ let w=0;if(!err)w=await addWish(j.wish||[]);if(R.some(r=>r.src&&r.kind==="shochu")&&!on.has("shochu"))setOpt("shochu",true);
+ draw(true);const okd=l=>l.filter(z=>z.ok);
+ await ask(err?"途中で止まりました":"取り込みました",[err?`${go.length}件のうち${n}件まで入りました。保存場所を空けてから、もう一度同じファイルを選ぶと続きから入ります。`:"",line("足した",num(okd(add))),line("新しい内容に変えた",num(okd([...up,...both]))),line("お酒ノートの内容を残した",mine.length?mine.length+"件":""),line("まだ決めていない",left?left+"件":""),line("飲みたい",w?w+"件":""),...rest].filter(Boolean).join("\n"),["閉じる"])}
+$("imp").onclick=()=>$("file").click();
 addEventListener("claude:export",e=>e.detail.setRows("#list",V().map(r=>({種類:K(r).name,名前:r.name,国:landName(r),くわしく:sub(r,true),好み:String(r.star||""),感想:str(r.memo),飲んだ日:str(r.date)}))));
 
 /* ---------- はじまり ---------- */
+const SK=SakeNote({ls,toast,ask,put,rm,file:k=>store.getFile(k),setFile:(k,v)=>store.putFile(k,v),kinds:kindBox,icon:r=>glass(r),moved,saved,gone,theme});
 $("ver").textContent=`今のバージョン ${APP_VERSION}`;$("rel").innerHTML=APP_RELEASES.map(x=>`<p>${E(x.text)}<br><span class="sub">${x.v}（${jd(x.date)}）</span></p>`).join("");
 /* 公開中の版を見に行き、番号が違えば知らせる（cache:"reload" で手元の古い控えも入れ替わる） */
-let chk=0;async function newer(){if(window.claude||!/^http/.test(location.protocol)||Date.now()-chk<6e4)return;chk=Date.now();try{const x=await fetch(location.pathname,{cache:"reload"}),v=x.ok&&(await x.text()).match(/const APP_VERSION='([\d.]+)'/)?.[1];if(v&&v!==APP_VERSION&&!F)toast("新しい版があります","切り替える",()=>location.reload(),true)}catch{}}
+let chk=0;async function newer(){if(window.claude||!/^http/.test(location.protocol)||Date.now()-chk<6e4)return;chk=Date.now();try{const x=await fetch(location.pathname,{cache:"reload"}),v=x.ok&&(await x.text()).match(/const APP_VERSION='([\d.]+)'/)?.[1];if(v&&v!==APP_VERSION&&!F&&!SK.busy())toast("新しい版があります","切り替える",()=>location.reload(),true)}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)newer()});setTimeout(newer,4000);
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$("v-map").hidden)drawMap()},150)});
-draw();show("map");
-(async()=>{try{R=await store.all()||[];ready=true;navigator.storage?.persist?.().catch(()=>{});draw();const s=ls.g("version");if(s!==APP_VERSION){if(s)toast(`新しくなりました。${APP_RELEASES[0].text}`);ls.s("version",APP_VERSION)}}catch{$("pl").innerHTML="<h2>記録を読み込めませんでした</h2><p>開き直してください。</p>"}})();
+draw(true);show("map");
+(async()=>{try{R=await store.all()||[];GONE=await store.getFile("gone")||[];await SK.load();ready=true;navigator.storage?.persist?.().catch(()=>{});draw(true);setTimeout(()=>SK.data(),1500);const s=ls.g("version");if(s!==APP_VERSION){if(s)toast(`新しくなりました。${APP_RELEASES[0].text}`);ls.s("version",APP_VERSION)}}catch{$("pl").innerHTML="<h2>記録を読み込めませんでした</h2><p>開き直してください。</p>"}})();
 }
 </script></body></html>
