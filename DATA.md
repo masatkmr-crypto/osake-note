@@ -5,13 +5,15 @@
 | 項目 | 中身 |
 | --- | --- |
 | `id` | 固有の番号。このアプリで作ったものは `o…`。あとから変えない |
-| `kind` | 種類（`wine` `whisky` `gin` `vodka` `tequila` `other`、将来 `sake` `shochu`） |
+| `kind` | 種類（`wine` `whisky` `gin` `vodka` `tequila` `spirit`（その他の蒸留酒） `other`（その他）、将来 `sake` `shochu`） |
 | `name` `country` `star` `memo` `date` `photo` | 共通の項目。`country` は `FR` など。スコットランドは `GB-SCT`（地図ではイギリス） |
 | `pref` | 都道府県。日本地図を使う種類だけ |
 | `taste` | 味わい。0〜1 の数字が軸の数だけ並ぶ |
+| `alt` | 種類を選び直したときに、前の種類の味わいをよけておく所。`{wine:[…]}` |
 | `at` / `updated` | 作った日時 / 最後に直した日時（ミリ秒） |
 | そのほか | 種類ごとの項目（`KINDS` の `fields` の `k`） |
 
+- 大きな分類（ワイン・蒸留酒・その他）は記録に書かない。`kind` から決まる
 - **知らない項目は消さない。** 画面に出ていない項目も、直して保存しても、バックアップしても、そのまま残る
 - 大きな写真などは `files` に、`back:番号` のような名前で別に置く
 - バックアップは `{app:"osake-note", version:1, made, notes, files}`。同じ `id` は `updated` が新しい方を残すので、何度読み込んでも増えない

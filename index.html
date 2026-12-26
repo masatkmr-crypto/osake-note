@@ -60,11 +60,12 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,
 form{padding:18px max(16px,4%) 0;display:grid;gap:20px}.hd,.ft{display:flex;justify-content:space-between;align-items:center;gap:10px}.ft{position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:2}.ft #close2,.ft #save{margin-inline-start:auto}
 .l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fieldset{border:0;padding:0;margin:0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.two .w{grid-column:1/-1}#country{margin-top:8px}
 .nm{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px}.nm>div:last-child{display:grid;justify-items:center;align-content:start}.slot{width:84px;height:84px;padding:0;border:1px dashed var(--sub);border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center}.slot img{width:84px;height:84px;object-fit:cover}
+#kfs{margin-top:12px;padding:12px 14px 14px;background:var(--soft);border-radius:12px}#kfs legend{float:left;width:100%;font-size:14px}#kfs .chips{clear:both}#kfs span{background:var(--bg)}
 #st{display:flex}#st button{background:none;border:0;font-size:34px;line-height:1;width:50px;padding:0;color:var(--line)}#st .on{color:light-dark(#b3304f,#ff9db3)}
 #lv{display:grid;gap:8px;margin-bottom:14px}#lv [role=group]{display:grid;grid-template-columns:86px repeat(3,minmax(0,1fr));gap:6px;align-items:center}#lv button{background:var(--soft);border:0;border-radius:10px;padding:4px}#lv [aria-pressed=true]{background:var(--wine);color:#fff;font-weight:700}
 #hx{display:block;width:100%;max-width:340px;margin:auto;touch-action:pan-y;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#hx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
 </style><form id="form" autocomplete="off"><div class="hd"><h2 id="dt">お酒を記録</h2><button type="button" class="ghost" id="close">閉じる</button></div>
-<fieldset><legend>種類</legend><div class="chips" id="c-kind"></div></fieldset>
+<fieldset><legend>種類</legend><div class="chips" id="c-group"></div><fieldset id="kfs" hidden><legend>種類</legend><div class="chips" id="c-kind"></div></fieldset></fieldset>
 <div class="nm"><div><label class="l" for="name">名前</label><input id="name" name="name" list="dl-name" required maxlength="100"><datalist id="dl-name"></datalist></div><div><span class="l" id="phl">写真</span><button type="button" class="slot" id="pick" aria-labelledby="phl"><img id="pimg" alt="お酒の写真" hidden><span>＋</span></button><button type="button" class="off" id="unpick" hidden>外す</button><input type="file" id="pfile" accept="image/*" hidden></div></div>
 <fieldset id="cfs"><legend>国</legend><div class="chips" id="c-land"></div><select id="country" name="country" aria-label="ほかの国"></select></fieldset>
 <div class="two" id="fields"></div>
@@ -88,7 +89,11 @@ const APP_RELEASES=[
 ];
 
 /* ============================================================
-   お酒の種類の設定。種類を足すときは、ここに書き足すだけでよい。
+   お酒の設定。分類は GROUPS、種類は KINDS。足すときは、ここに書き足すだけでよい。
+   ・GROUPS：最初に選ぶ大きな分類。並び順がそのまま画面の並び順で、いちばん上が最初に選ばれる
+     使える種類が1つだけの分類は、二段目を出さずにそのまま入力になる
+     map=この分類でしぼったときの地図  rest=二段目をまだ選んでいないときの種類（いつも最後に並ぶ）
+   ・KINDS：実際の種類。group に分類の名前を書く
    ・並び順がそのまま画面の並び順。いちばん上が最初に選ばれる
    ・記録には左の名前（wine など）が残るので、あとから変えない
    name     画面に出る名前
@@ -104,31 +109,40 @@ const APP_RELEASES=[
    axes     味わいの軸（3つ以上）。無ければ「味わい」は出ない
    opt      true なら設定でオン/オフできる（初めはオフ）
    ready    false なら、まだどこにも出さない
+   as       ready:false のあいだに記録があったら、この種類として見せる（記録の kind は変えない）
    ============================================================ */
+const GROUPS={
+ wine:{name:"ワイン",map:"world"},
+ spirits:{name:"蒸留酒",map:"world",rest:"spirit"},
+ other:{name:"その他",map:"world"},
+ /* 使える種類（日本酒）が ready:false なので、まだ出ない */
+ sake:{name:"日本酒",map:"japan"},
+};
 const KINDS={
- wine:{name:"ワイン",ex:"シャブリ 2022",icon:"wine",map:"world",lands:["FR","IT","ES","JP","CL","US","AU"],
+ wine:{group:"wine",name:"ワイン",ex:"シャブリ 2022",icon:"wine",map:"world",lands:["FR","IT","ES","JP","CL","US","AU"],
   fields:[
    {k:"color",label:"色",type:"chips",list:["赤","白","ロゼ","泡","オレンジ"],wide:1,tint:{赤:"#8e1536",白:"#ecd97e",ロゼ:"#f29a9f",泡:"#f0dc9a",オレンジ:"#e2933f"}},
    {k:"grape",label:"ブドウの品種",type:"text",wide:1,find:1,list:["カベルネ・ソーヴィニヨン","カベルネ・フラン","メルロー","ピノ・ノワール","シラー","シラーズ","グルナッシュ","テンプラニーリョ","サンジョヴェーゼ","ネッビオーロ","マルベック","ジンファンデル","カルメネール","ガメイ","マスカット・ベーリーA","シャルドネ","ソーヴィニヨン・ブラン","リースリング","ピノ・グリ","ピノ・グリージョ","ゲヴュルツトラミネール","ヴィオニエ","シュナン・ブラン","セミヨン","アルバリーニョ","甲州","ナイアガラ","デラウェア"]},
    {k:"vintage",label:"年",type:"num",ph:"2022",min:1900,max:2100,re:/(?:^|\D)((?:19|20)\d\d)(?!\d)/},
    {k:"region",label:"産地",type:"text",find:1,land:{ボルドー:"FR",ブルゴーニュ:"FR",シャンパーニュ:"FR",シャブリ:"FR",ボジョレー:"FR",アルザス:"FR",ロワール:"FR",ローヌ:"FR",プロヴァンス:"FR",ラングドック:"FR",トスカーナ:"IT",ピエモンテ:"IT",ヴェネト:"IT",シチリア:"IT",バローロ:"IT",キャンティ:"IT",リオハ:"ES",ペネデス:"ES",リアス・バイシャス:"ES",モーゼル:"DE",ラインガウ:"DE",ドウロ:"PT",ナパ:"US",ソノマ:"US",カリフォルニア:"US",オレゴン:"US",マイポ:"CL",コルチャグア:"CL",メンドーサ:"AR",バロッサ:"AU",マーガレット・リヴァー:"AU",マールボロ:"NZ",セントラル・オタゴ:"NZ",ステレンボッシュ:"ZA",山梨:"JP",勝沼:"JP",塩尻:"JP",余市:"JP"}}],
   axes:["果実味","酸味","渋み","重さ","香り","甘み"]},
- whisky:{name:"ウイスキー",ex:"山崎 12年",icon:"rock",map:"world",lands:["JP","GB-SCT","IE","US","CA","TW"],
+ whisky:{group:"spirits",name:"ウイスキー",ex:"山崎 12年",icon:"rock",map:"world",lands:["JP","GB-SCT","IE","US","CA","TW"],
   fields:[
    {k:"age",label:"熟成年数",type:"num",ph:"12",unit:"年",min:0,max:100,re:/(?:^|\D)(\d{1,2})\s*(?:年|y)/i},
    {k:"cask",label:"樽の種類",type:"text",list:["バーボン樽","シェリー樽","ミズナラ樽","ワイン樽","ポート樽","ラム樽","新樽"]},
    {k:"distillery",label:"蒸留所",type:"text",wide:1,find:1,land:{山崎:"JP",白州:"JP",知多:"JP",余市:"JP",宮城峡:"JP",秩父:"JP",駒ヶ岳:"JP",厚岸:"JP",マッカラン:"GB-SCT",グレンフィディック:"GB-SCT",グレンリベット:"GB-SCT",グレンモーレンジィ:"GB-SCT",ボウモア:"GB-SCT",ラフロイグ:"GB-SCT",アードベッグ:"GB-SCT",ラガヴーリン:"GB-SCT",タリスカー:"GB-SCT",ハイランドパーク:"GB-SCT",スプリングバンク:"GB-SCT",バルヴェニー:"GB-SCT",ダルモア:"GB-SCT",オーバン:"GB-SCT",グレンドロナック:"GB-SCT",アベラワー:"GB-SCT",ブッシュミルズ:"GB-NIR",ミドルトン:"IE",メーカーズマーク:"US",ジャックダニエル:"US",ワイルドターキー:"US",フォアローゼズ:"US",カバラン:"TW"}}],
   axes:["甘み","果実","煙っぽさ","樽の香り","スパイス","重さ"]},
- gin:{name:"ジン",ex:"季の美",icon:"tonic",map:"world",lands:["GB","JP","DE","NL","US"],fields:[]},
- vodka:{name:"ウォッカ",ex:"グレイグース",icon:"shot",map:"world",lands:["PL","RU","SE","FI","FR","US"],fields:[]},
- tequila:{name:"テキーラ",ex:"パトロン シルバー",icon:"shot",map:"world",lands:["MX"],country:"MX",fields:[]},
- other:{name:"その他",ex:"カンパリ",icon:"tonic",map:"world",lands:["FR","IT","JP","CU","JM"],fields:[]},
+ gin:{group:"spirits",name:"ジン",ex:"季の美",icon:"tonic",map:"world",lands:["GB","JP","DE","NL","US"],fields:[]},
+ vodka:{group:"spirits",name:"ウォッカ",ex:"グレイグース",icon:"shot",map:"world",lands:["PL","RU","SE","FI","FR","US"],fields:[]},
+ tequila:{group:"spirits",name:"テキーラ",ex:"パトロン シルバー",icon:"shot",map:"world",lands:["MX"],country:"MX",fields:[]},
+ spirit:{group:"spirits",name:"その他の蒸留酒",ex:"ハバナクラブ 7年",icon:"rock",map:"world",lands:["FR","JM","CU","JP","PE","BR","CN"],fields:[]},
+ other:{group:"other",name:"その他",ex:"梅酒、カンパリ",icon:"tonic",map:"world",lands:["JP","IT","FR","NL","DE","IE"],fields:[]},
  /* ここから下は、まだ画面に出さない。ready:false を消すと、設定に出てくる。
     k は日本酒ノートの保存名と同じにしてあるので、記録をそのまま受け取れる */
- sake:{ready:false,opt:true,name:"日本酒",ex:"真澄",icon:"ochoko",map:"japan",country:"JP",
+ sake:{group:"sake",ready:false,opt:true,name:"日本酒",ex:"真澄",icon:"ochoko",map:"japan",country:"JP",
   fields:[{k:"kura",label:"蔵元",type:"text"},{k:"type",label:"種類",type:"text",list:["純米大吟醸","純米吟醸","特別純米","純米","大吟醸","吟醸","特別本醸造","本醸造","普通酒","にごり","スパークリング"]},{k:"rice",label:"酒米",type:"text"},{k:"polish",label:"精米歩合",type:"num",unit:"％",min:1,max:100},{k:"words",label:"感想の言葉",type:"multi",wide:1,list:["華やか","すっきり","ふくよか","お米のうまみ","甘口","辛口","酸味","キレがいい","やわらか","熟成感"]}],
   axes:["華やか","芳醇","重厚","穏やか","ドライ","軽快"]},
- shochu:{ready:false,opt:true,name:"焼酎",ex:"黒霧島",icon:"rock",map:"japan",country:"JP",
+ shochu:{group:"spirits",ready:false,as:"spirit",opt:true,name:"焼酎",ex:"黒霧島",icon:"rock",map:"japan",country:"JP",
   fields:[{k:"kura",label:"蔵元",type:"text"},{k:"type",label:"種類",type:"text",list:["芋焼酎","麦焼酎","米焼酎","黒糖焼酎","そば焼酎","泡盛","その他の焼酎"]},{k:"koji",label:"麹",type:"text"},{k:"words",label:"感想の言葉",type:"multi",wide:1,list:["香りがいい","すっきり","どっしり","まろやか","力強い","熟成感"]}]},
 };
 /* 地図の設定。key は記録のどの項目で塗るか */
@@ -166,7 +180,9 @@ const byNew=(a,b)=>str(b.date).localeCompare(str(a.date))||(b.at||0)-(a.at||0);
 /* 使う種類：ready が false のものは出さない。opt は設定でオンにしたときだけ */
 let on=new Set((ls.g("kinds")||"").split(",").filter(Boolean));
 const usable=k=>KINDS[k]&&KINDS[k].ready!==false&&(!KINDS[k].opt||on.has(k)),kinds=()=>Object.keys(KINDS).filter(usable);
-const kd=r=>KINDS[r.kind]?r.kind:"other",K=r=>KINDS[kd(r)],V=()=>R.filter(r=>usable(kd(r)));
+const G=Object.keys(GROUPS),gkinds=g=>kinds().filter(k=>KINDS[k].group===g).sort((a,b)=>(a===GROUPS[g].rest)-(b===GROUPS[g].rest)),groups=()=>G.filter(g=>gkinds(g).length),firstOf=g=>gkinds(g).length>1?GROUPS[g].rest||gkinds(g)[0]:gkinds(g)[0];
+/* kd=画面で見せる種類、gr=その分類 */
+const kd=r=>{const k=KINDS[r.kind];return!k?"other":k.ready===false&&k.as?k.as:r.kind},gr=r=>KINDS[kd(r)].group,K=r=>KINDS[kd(r)],V=()=>R.filter(r=>usable(kd(r)));
 /* 国：C[番号]=名前。PARTS は地図では親の国に入れる */
 const C=Object.fromEntries([...WORLD_MAP.filter(o=>o.c).map(o=>[o.c,o.n]),...Object.entries(PARTS)]),root=c=>str(c).split("-")[0];
 const landName=r=>C[r.country]||"",place=(r,m)=>m==="world"?root(r.country):str(r.pref);
@@ -184,14 +200,14 @@ async function put(r,keep){if(!ready){toast("まだ記録を読み込んでい�
 async function rm(r){try{await store.del(r.id)}catch{toast("消せませんでした");return false}R=R.filter(o=>o.id!==r.id);draw();toast(`「${r.name}」を消しました`,"元に戻す",()=>put(r,true));return true}
 
 /* ---------- 地図 ---------- */
-const curMap=()=>mapKind?KINDS[mapKind].map:"world";
-const inMap=(m=curMap())=>V().filter(r=>(!mapKind||kd(r)===mapKind)&&place(r,m));
+const curMap=()=>mapKind?GROUPS[mapKind].map:"world";
+const inMap=(m=curMap())=>V().filter(r=>(!mapKind||gr(r)===mapKind)&&place(r,m));
 const lv=n=>STEP.filter(s=>n>=s).length;
-function kindChips(box,cur,at){const h=kinds().filter(k=>R.some(r=>kd(r)===k));$(box).hidden=h.length<2&&!h.some(k=>KINDS[k].map!=="world");$(box).innerHTML=[["","すべて"],...h.map(k=>[k,KINDS[k].name])].map(([k,n])=>`<button data-${at}="${k}" aria-pressed="${k===cur}">${E(n)}</button>`).join("")}
+function kindChips(box,cur,at){const h=groups();$(box).hidden=!V().length;$(box).innerHTML=[["","すべて"],...h.map(g=>[g,GROUPS[g].name])].map(([k,n])=>`<button data-${at}="${k}" aria-pressed="${k===cur}">${E(n)}</button>`).join("")}
 function drawMap(){
- if(mapKind&&!usable(mapKind))mapKind="";const m=curMap(),M=MAPS[m],l=inMap(m),n={};l.forEach(r=>{const p=place(r,m);n[p]=(n[p]||0)+1});
+ if(mapKind&&!groups().includes(mapKind))mapKind="";const m=curMap(),M=MAPS[m],l=inMap(m),n={};l.forEach(r=>{const p=place(r,m);n[p]=(n[p]||0)+1});
  const v=M.views[view[m]]||M.views[0],vb=v[1].split(" ").map(Number),w=$("map").clientWidth||360,px=vb[2]/w;
- $("n1").textContent=Object.keys(n).length;$("u1").textContent=M.unit;$("n2").textContent=V().filter(r=>!mapKind||kd(r)===mapKind).length;
+ $("n1").textContent=Object.keys(n).length;$("u1").textContent=M.unit;$("n2").textContent=V().filter(r=>!mapKind||gr(r)===mapKind).length;
  kindChips("mk",mapKind,"mk");$("mv").hidden=M.views.length<2;$("mv").innerHTML=M.views.map((x,i)=>`<button data-mv="${i}" aria-pressed="${i===view[m]}">${x[0]}</button>`).join("");
  for(const x of["mk","mv"]){const b=$(x).querySelector("[aria-pressed=true]");if(b&&$(x).scrollWidth>$(x).clientWidth)$(x).scrollLeft=b.offsetLeft-$(x).offsetLeft-60}
  $("map").setAttribute("viewBox",v[1]);$("map").style.maxWidth=vb[3]>vb[2]*.8?"520px":"";
@@ -213,8 +229,8 @@ $("leg").innerHTML=STEP.map((s,i)=>`<div><i style="background:${["#fbe4e2","#f3b
 /* ---------- ノート ---------- */
 const fv=(r,f)=>{const v=r[f.k];return Array.isArray(v)?v.filter(x=>typeof x==="string").join("、"):v==null||v===""||typeof v==="object"?"":v+(f.unit||"")};
 const sub=(r,noLand)=>[K(r).name,noLand&&!PARTS[r.country]?"":K(r).map==="japan"?str(r.pref):landName(r),...K(r).fields.map(f=>fv(r,f))].filter(Boolean).join("・");
-function drawList(){if(listKind&&!usable(listKind))listKind="";kindChips("lk",listKind,"lk");const w=$("q").value.trim().split(/\s+/).map(nm).filter(Boolean),s=$("sort").value,A=V();
- const l=A.filter(r=>(!listKind||kd(r)===listKind)&&(()=>{const t=nm([r.name,sub(r),r.memo,jd(r.date)].join(" "));return w.every(x=>t.includes(x))})()).sort(byNew);
+function drawList(){if(listKind&&!groups().includes(listKind))listKind="";kindChips("lk",listKind,"lk");const w=$("q").value.trim().split(/\s+/).map(nm).filter(Boolean),s=$("sort").value,A=V();
+ const l=A.filter(r=>(!listKind||gr(r)===listKind)&&(()=>{const t=nm([r.name,GROUPS[gr(r)].name,sub(r),r.memo,jd(r.date)].join(" "));return w.every(x=>t.includes(x))})()).sort(byNew);
  if(s==="star")l.sort((a,b)=>(b.star||0)-(a.star||0));if(s==="land"){const n={};l.forEach(r=>{const p=landName(r);n[p]=(n[p]||0)+1});l.sort((a,b)=>!landName(a)-!landName(b)||n[landName(b)]-n[landName(a)]||landName(a).localeCompare(landName(b),"ja"))}
  $("list").innerHTML=l.length?l.map(r=>`<article class="card" data-open="${E(r.id)}">${isImg(r.photo)?`<img src="${r.photo}" alt="">`:glass(r)}<div><button class="t" data-open="${E(r.id)}"><h3>${E(r.name)}</h3><span class="sub">${E(sub(r))}</span></button>${r.star?`<div class="stars" aria-label="★${+r.star}">${"★".repeat(+r.star)}</div>`:""}${r.memo?`<p class="memo">${E(r.memo)}</p>`:""}<p class="sub">${jd(r.date)}</p></div></article>`).join(""):`<p class="sub">${A.length?"見つかりませんでした。":ready?"まだ記録がありません。＋から足せます。":""}</p>`}
 $("q").oninput=$("sort").onchange=drawList;
@@ -227,20 +243,21 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v],[data-open],[data-mk],[data-lk],[data-mv],[data-land],[data-addland],[data-add]");if(!b)return;const d=b.dataset;
  if(d.v)show(d.v);else if(d.mk!=null){mapKind=d.mk;sel="";drawMap()}else if(d.lk!=null){listKind=d.lk;drawList()}else if(d.mv!=null){view[curMap()]=+d.mv;drawMap()}
  else if(d.land!=null){sel=sel===d.land?"":d.land;drawMap()}else if(d.open){const r=R.find(x=>x.id===d.open);if(r)open(r)}
- else{const m=curMap(),k=mapKind||kinds()[0];open(fresh(k,d.addland?(m==="world"?{country:d.addland}:{pref:d.addland}):{}),true)}});
-$("add").onclick=()=>open(fresh(!$("v-map").hidden&&mapKind||!$("v-list").hidden&&listKind||kinds()[0]),true);
+ else{const m=curMap(),g=mapKind||groups()[0];open(fresh(g,d.addland?(m==="world"?{country:d.addland}:{pref:d.addland}):{}),true)}});
+$("add").onclick=()=>open(fresh(!$("v-map").hidden&&mapKind||!$("v-list").hidden&&listKind||groups()[0]),true);
 
 /* ---------- 入力 ----------
    1件の形：{id, kind, name, country, pref, star, memo, date, photo, taste, at:作った日時, updated:直した日時, …種類ごとの項目}
    画面にない項目（日本酒ノートの drinks など）も、消さずにそのまま持ち続ける。くわしくは DATA.md */
-const form=$("form"),FX=()=>KINDS[F.kind].fields,fresh=(k,o={})=>({id:"o"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),kind:k,name:"",...(KINDS[k].country?{country:KINDS[k].country}:{}),date:day(),...o});
+const form=$("form"),FX=()=>KINDS[F.kind].fields,fresh=(g,o={})=>{const k=firstOf(g);return{id:"o"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),kind:k,name:"",...(KINDS[k].country?{country:KINDS[k].country}:{}),date:day(),...o,_un:gkinds(g).length>1}};
 const opts=a=>[...new Set(a)].map(x=>`<option value="${E(x)}">`).join(""),mine=k=>V().map(r=>r[k]).filter(x=>typeof x==="string"&&x);
 $("country").innerHTML='<option value="">ほかの国から選ぶ</option>'+Object.entries(C).sort((a,b)=>a[1].localeCompare(b[1],"ja")).map(([c,n])=>`<option value="${c}">${E(n)}</option>`).join("");
 $("st").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="★${i}">★</button>`).join("");
-function open(r,isNew){F=structuredClone(r);const k0=F.kind;if(!KINDS[k0])F.kind="other";F._new=isNew;F._a={};if(!KINDS[k0])F._k0=k0;form.reset();$("name").value=str(F.name);$("memo").value=str(F.memo);$("date").value=isD(F.date)?F.date:"";$("dt").textContent=isNew?"お酒を記録":"記録を直す";$("del").hidden=!isNew?false:true;fill();B0=now();saveBtn();$("save").disabled=false;if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0}
+function open(r,isNew){F=structuredClone(r);const k0=F.kind;F.kind=kd(F);F._new=isNew;F._a={};F._last={};if(F.kind!==k0){F._k0=k0;F._k1=F.kind}form.reset();$("name").value=str(F.name);$("memo").value=str(F.memo);$("date").value=isD(F.date)?F.date:"";$("dt").textContent=isNew?"お酒を記録":"記録を直す";$("del").hidden=!isNew?false:true;fill();B0=now();saveBtn();$("save").disabled=false;if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0}
 /* 種類に合わせて項目を並べる */
-function fill(){const k=KINDS[F.kind],ks=kinds().includes(F.kind)?kinds():[...kinds(),F.kind];
- $("c-kind").innerHTML=ks.map(x=>`<label><input type="radio" name="kind" value="${x}"${x===F.kind?" checked":""}><span>${E(KINDS[x].name)}</span></label>`).join("");$("name").placeholder="例："+k.ex;$("dl-name").innerHTML=opts(V().filter(r=>kd(r)===F.kind).map(r=>r.name));
+function fill(){const k=KINDS[F.kind],g=k.group,ks=gkinds(g);
+ $("c-group").innerHTML=groups().map(x=>`<label><input type="radio" name="grp" value="${x}"${x===g?" checked":""}><span>${E(GROUPS[x].name)}</span></label>`).join("");
+ $("kfs").hidden=ks.length<2;$("kfs").querySelector("legend").textContent=GROUPS[g].name+"の種類";$("c-kind").innerHTML=ks.map(x=>`<label><input type="radio" name="kind" value="${x}"${x===F.kind&&!F._un?" checked":""}><span>${E(KINDS[x].name)}</span></label>`).join("");$("name").placeholder="例："+k.ex;$("dl-name").innerHTML=opts(V().filter(r=>kd(r)===F.kind).map(r=>r.name));
  $("cfs").querySelector("legend").textContent=k.map==="japan"?"都道府県":"国";
  $("country").hidden=k.map==="japan";$("c-land").hidden=false;landChips();
  $("fields").innerHTML=k.fields.map(f=>{const v=F[f.k],id="f-"+f.k,cl=f.wide?' class="w"':"";
@@ -250,16 +267,23 @@ function fill(){const k=KINDS[F.kind],ks=kinds().includes(F.kind)?kinds():[...ki
 function landChips(){const k=KINDS[F.kind];if(k.map==="japan"){$("c-land").innerHTML=`<select id="pref" aria-label="都道府県" style="width:100%"><option value="">わからない</option>${JAPAN_MAP.map(o=>`<option${o.c===F.pref?" selected":""}>${o.c}</option>`).join("")}</select>`;$("pref").onchange=e=>{F.pref=e.target.value;saveBtn()};return}
  const n={};V().filter(r=>kd(r)===F.kind&&C[r.country]).forEach(r=>n[r.country]=(n[r.country]||0)+1);const a=[...new Set([...Object.keys(n).sort((x,y)=>n[y]-n[x]).slice(0,3),...(k.lands||[])])].slice(0,7);if(C[F.country]&&!a.includes(F.country))a.push(F.country);
  $("c-land").innerHTML=a.map(c=>`<button type="button" data-cc="${c}" aria-pressed="${c===F.country}">${E(C[c])}</button>`).join("");$("country").value=""}
-const setLand=(c,auto)=>{F.country=c;F._a.country=auto?c:"";landChips();saveBtn()};
+const setLand=(c,auto)=>{F._def="";F.country=c;F._a.country=auto?c:"";landChips();saveBtn()};
 $("c-land").onclick=e=>{const c=e.target.dataset.cc;if(c)setLand(F.country===c?"":c)};$("country").onchange=e=>{if(e.target.value)setLand(e.target.value)};
 const val=f=>{const a=[...form.querySelectorAll(`[name="f-${f.k}"]`)];return f.type==="multi"?a.filter(x=>x.checked).map(x=>x.value):f.type==="chips"?a.find(x=>x.checked)?.value||"":a[0]?.value.trim()||""};
 /* 画面の中身を F に写す。空にした項目は消す。画面にない項目には触らない */
 function collect(){F.name=$("name").value.trim();F.memo=$("memo").value.trim();F.date=$("date").value;FX().forEach(f=>{const v=val(f);if(v===""||Array.isArray(v)&&!v.length)delete F[f.k];else F[f.k]=f.type==="num"&&isFinite(+v)?+v:v})}
-const now=()=>{const o={n:$("name").value.trim(),m:$("memo").value.trim(),d:$("date").value,c:F.country||"",p:F.pref||"",s:F.star||0,ph:F.photo||"",t:JSON.stringify(F.taste||null),k:F._new?"":F.kind};FX().forEach(f=>{const v=String(val(f));if(v)o["f-"+f.k]=v});return JSON.stringify(o)};
+const now=()=>{const o={n:$("name").value.trim(),m:$("memo").value.trim(),d:$("date").value,c:F.country||"",p:F.pref||"",s:F.star||0,ph:F.photo||"",t:JSON.stringify(F.taste||null),k:F._new?"":F.kind,a:JSON.stringify(F.alt||null)};FX().forEach(f=>{const v=String(val(f));if(v)o["f-"+f.k]=v});return JSON.stringify(o)};
 const dirty=()=>F&&now()!==B0;function saveBtn(){if(!F)return;const s=F._new||dirty();$("save").hidden=!s;$("close2").hidden=s}
 for(const k of["input","change","click"])form.addEventListener(k,()=>requestAnimationFrame(saveBtn));
-/* 種類を変えたら、書いた内容を残したまま項目を入れ替える */
-$("c-kind").onchange=e=>{collect();const a=KINDS[F.kind];F.kind=e.target.value;const b=KINDS[F.kind];if(F.country&&(F.country===a.country||F.country===F._a.country))delete F.country;if(b.country&&!F.country)F.country=b.country;if(a.axes?.join()!==b.axes?.join())delete F.taste;fill();fromName()};
+/* 種類を変えたら、書いた内容を残したまま項目を入れ替える。
+   前の種類だけの項目は F に残り、味わいは alt[種類] によける。どちらも選び直すと元に戻る。
+   はじめから入っていただけの国（テキーラのメキシコ）は、触っていなければ外す */
+function setKind(b,un){collect();const a=F.kind;if(!F._un)F._last[KINDS[a].group]=a;F._un=!!un;if(a!==b){if(F.country&&F.country===F._def)delete F.country;F._def="";
+  if(F.taste){(F.alt??={})[a]=F.taste;delete F.taste}F.kind=b;if(F.alt?.[b]){if(KINDS[b].axes)F.taste=F.alt[b];delete F.alt[b]}if(F.alt&&!Object.keys(F.alt).length)delete F.alt;
+  if(KINDS[b].country&&!F.country)F.country=F._def=KINDS[b].country}
+ fill();fromName();saveBtn()}
+$("c-group").onchange=e=>{const g=e.target.value,l=F._last[g];setKind(l||firstOf(g),!l&&gkinds(g).length>1);$("c-group").querySelector(":checked")?.focus({preventScroll:true})};
+$("c-kind").onchange=e=>{setKind(e.target.value);$("c-kind").querySelector(":checked")?.focus({preventScroll:true})};
 /* 名前から入れられるものを入れる。自分で書いた所は変えない */
 const setF=(f,v)=>{const x=$("f-"+f.k);if(!x)return;if(!x.value||x.value===F._a[f.k]){x.value=v;F._a[f.k]=String(v)}};
 const fromLand=(f,v)=>{const c=f.land?.[v];if(!c)return;if(KINDS[F.kind].map==="world"&&(!F.country||F.country===F._a.country))setLand(c,true)};
@@ -271,8 +295,8 @@ $("st").onclick=e=>{const s=+e.target.dataset.s;if(s){F.star=F.star===s?0:s;pain
 /* 写真：長い辺を900にちぢめて記録の中に入れる */
 $("pick").onclick=()=>{if(!isImg(F.photo))return $("pfile").click();$("bimg").src=F.photo;$("big").showModal()};$("bre").onclick=()=>{$("big").close();$("pfile").click()};$("bcl").onclick=()=>$("big").close();$("unpick").onclick=()=>{delete F.photo;paint()};
 $("pfile").onchange=e=>{const f=e.target.files[0],cur=F;e.target.value="";if(!f)return;const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);cur.photo=c.toDataURL("image/jpeg",.75);URL.revokeObjectURL(u);if(F===cur)paint()};i.onerror=()=>toast("この写真は読み込めませんでした");i.src=u};
-form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name){$("name").focus();return}$("save").disabled=true;const r=Object.fromEntries(Object.entries(F).filter(([k])=>k[0]!=="_"));for(const k of["star","country","pref","memo","date","photo"])if(!r[k])delete r[k];if(F._k0&&r.kind==="other")r.kind=F._k0;if(F._new)r.at=Date.now();
- const k=kd(r),p=place(r,KINDS[k].map);if(p){if(mapKind&&mapKind!==k)mapKind="";if(KINDS[k].map!==curMap())mapKind=k;sel=p}
+form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name){$("name").focus();return}$("save").disabled=true;const r=Object.fromEntries(Object.entries(F).filter(([k])=>k[0]!=="_"));for(const k of["star","country","pref","memo","date","photo"])if(!r[k])delete r[k];if(F._k0&&r.kind===F._k1)r.kind=F._k0;if(F._new)r.at=Date.now();
+ const g=gr(r),m=GROUPS[g].map,p=place(r,m);if(p){if(mapKind&&mapKind!==g)mapKind="";if(m!==curMap())mapKind=g;sel=p}
  if(await put(r)){$("dlg").close();toast("保存しました")}else $("save").disabled=false};
 async function closeForm(){if(!dirty())return $("dlg").close();const a=await ask("保存しますか？",F._new?"入力した内容は、まだ保存されていません。":"直した内容は、まだ保存されていません。",["保存する","保存しないで閉じる","入力に戻る"]);if(a===0)form.requestSubmit($("save"));else if(a===1)$("dlg").close()}
 $("close").onclick=$("close2").onclick=closeForm;$("dlg").oncancel=e=>{if(e.target===$("dlg")){e.preventDefault();closeForm()}};$("dlg").onclose=e=>{if(e.target===$("dlg"))F=null};
