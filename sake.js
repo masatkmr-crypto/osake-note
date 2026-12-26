@@ -206,7 +206,7 @@ const kd=r=>r?.kind==="shochu"?"焼酎":"日本酒";
 let R=[],ready=false,sel="",F=null,seen=null;
 const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0);
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
-const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#9c1f43"),CUP2=CUP.replaceAll("#2340a0","#9c1f43");
+const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#46329a"),CUP2=CUP.replaceAll("#2340a0","#46329a");
 let mode=ls.g("mode")==="1",sho=false,mk="日本酒",cat="";
 const S=k=>R.filter(r=>kd(r)===k),V=()=>sho?R:S("日本酒");
 /* 棚に並ぶのは「買った」「もらった」で、まだ飲みきっていないお酒 */

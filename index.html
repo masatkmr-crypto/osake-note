@@ -12,9 +12,11 @@
 [data-th=osake]{--bg:light-dark(#fff,#0e1916);--ink:light-dark(#1c2320,#eef4f1);--sub:light-dark(#55625c,#a9bab3);--line:light-dark(#d6ded9,#2c403a);--soft:light-dark(#eef4f1,#19302a);--sea:light-dark(#143b32,#0f2f28);--land:light-dark(#3d6f60,#35604f);--wine:#9c1f43;--winetx:light-dark(#9c1f43,#ff9db3);--act:#9c1f43;--pick:#9c1f43;--focus:#e07a8f;--hf:"Kaisei Tokumin","Hiragino Mincho ProN","Yu Mincho",serif;--hw:700;
  --l1:#fbe4e2;--l2:#f3b3b6;--l3:#e57488;--l4:#c22a52;--l5:#7d0d33;--shu:#9c1f43;--ai:var(--sea);--aitx:var(--winetx)}
 /* 日本酒ノートの色。値は日本酒ノートと同じ。変えない */
-[data-th=sake]{--bg:light-dark(#fff,#0c1230);--ink:light-dark(#141a33,#eef1ff);--sub:light-dark(#4f5674,#aeb6da);--line:light-dark(#d5d9e8,#2f396b);--soft:light-dark(#eef1fb,#18204a);--ai:light-dark(#2340a0,#1a2f80);--aitx:light-dark(#2340a0,#b3c2ff);--land:light-dark(#5069bd,#3f56a8);--shu:#c8321a;
+[data-th=sake],[data-th=shochu]{--bg:light-dark(#fff,#0c1230);--ink:light-dark(#141a33,#eef1ff);--sub:light-dark(#4f5674,#aeb6da);--line:light-dark(#d5d9e8,#2f396b);--soft:light-dark(#eef1fb,#18204a);--ai:light-dark(#2340a0,#1a2f80);--aitx:light-dark(#2340a0,#b3c2ff);--land:light-dark(#5069bd,#3f56a8);--shu:#c8321a;
  --sea:var(--ai);--wine:var(--shu);--winetx:var(--aitx);--act:var(--shu);--pick:var(--ai);--focus:var(--shu);--hf:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif;--hw:400;--l1:#fff;--l2:#ffd2c4;--l3:#ff9a7c;--l4:#ee5630;--l5:#b3120a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 焼酎の日本地図。日本酒の青を少し紫に寄せた藍色 */
+[data-th=shochu]{--ai:light-dark(#46329a,#33247a);--aitx:light-dark(#46329a,#c9bcff);--land:light-dark(#7463bd,#5a49a6)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;padding-bottom:110px;line-break:strict}
 h1,h2,h3{font-family:var(--hf);font-weight:var(--hw);line-height:1.25;margin:0}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:25px}h3{font-size:19px;overflow-wrap:anywhere}p{margin:0}
@@ -96,7 +98,7 @@ form{padding:18px max(16px,4%) 0;display:grid;gap:20px}.hd,.ft{display:flex;just
 <dialog id="big" aria-label="お酒の写真"><style>#big{height:fit-content;width:min(900px,100%);background:#000;color:#fff}#big img{display:block;width:100%;max-height:calc(100dvh - 76px);object-fit:contain}#big div{display:flex;justify-content:space-between;padding:14px 16px}</style><img id="bimg" alt="お酒の写真"><div><button class="ghost" id="bre">撮り直す</button><button class="ghost" id="bcl">閉じる</button></div></dialog>
 <dialog id="ask" aria-labelledby="askh" aria-describedby="askp"><style>#ask{height:fit-content;width:min(420px,calc(100% - 32px));padding:22px 20px}#ask p{margin:8px 0 18px;white-space:pre-line;overflow-wrap:anywhere}#ask div{display:grid;gap:10px}#ask .ghost{min-height:48px}</style><h3 id="askh"></h3><p id="askp"></p><div id="askb"></div></dialog>
 <script src="maps.js?v=2"></script>
-<script src="sake.js?v=1"></script>
+<script src="sake.js?v=2"></script>
 <script>
 {
 /* 上げるたびに番号を上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
@@ -218,7 +220,7 @@ const gone=id=>{if(!GONE.includes(id))GONE=[...GONE,id];return store.putFile("go
 
 /* ---------- 分類の切り替え ---------- */
 const areas=()=>!cat?["world","japan"]:GROUPS[cat].japan||cat==="spirits"&&usable("shochu")?["world","japan"]:["world"],areaOf=()=>{const a=area[cat]||GROUPS[cat]?.first||"world";return areas().includes(a)?a:"world"};
-function theme(){const a=cat?GROUPS[cat].th:"osake",e=document.documentElement;e.dataset.th=a;$("v-map").dataset.th=areaOf()==="japan"?"sake":a;
+function theme(){const a=cat?GROUPS[cat].th:"osake",e=document.documentElement;e.dataset.th=a;$("v-map").dataset.th=areaOf()==="japan"?SK.mk()==="焼酎"?"shochu":"sake":a;
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",a==="sake"?"#2340a0":"#143b32");const s=cat==="sake";document.querySelector("nav [data-v=award]").hidden=!s;$("fgo2").hidden=!s;$("lo").hidden=s;$("ls").hidden=!s;if(tab==="award"&&!s)show("map")}
 function setCat(c){if(c===cat)return;cat=groups().includes(c)?c:"";ls.s("cat",cat);sel="";draw(true)}
 const inCat=r=>!cat||gr(r)===cat;
