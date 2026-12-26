@@ -218,7 +218,7 @@ const gone=id=>{if(!GONE.includes(id))GONE=[...GONE,id];return store.putFile("go
 
 /* ---------- 分類の切り替え ---------- */
 const areas=()=>!cat?["world","japan"]:GROUPS[cat].japan||cat==="spirits"&&usable("shochu")?["world","japan"]:["world"],areaOf=()=>{const a=area[cat]||GROUPS[cat]?.first||"world";return areas().includes(a)?a:"world"};
-function theme(){const a=cat?GROUPS[cat].th:"osake",e=document.documentElement;e.dataset.th=a;$("v-map").dataset.th=areaOf()==="japan"&&SK.mk()==="日本酒"?"sake":a;
+function theme(){const a=cat?GROUPS[cat].th:"osake",e=document.documentElement;e.dataset.th=a;$("v-map").dataset.th=areaOf()==="japan"?"sake":a;
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",a==="sake"?"#2340a0":"#143b32");const s=cat==="sake";document.querySelector("nav [data-v=award]").hidden=!s;$("fgo2").hidden=!s;$("lo").hidden=s;$("ls").hidden=!s;if(tab==="award"&&!s)show("map")}
 function setCat(c){if(c===cat)return;cat=groups().includes(c)?c:"";ls.s("cat",cat);sel="";draw(true)}
 const inCat=r=>!cat||gr(r)===cat;
