@@ -14,7 +14,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 .sub{color:var(--sub);font-size:14px}
 
 .sea{background:var(--ai);color:#fff}.sea .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px 28px;padding-block:28px;align-items:start}
-#s-kn{margin-inline-start:12px}#s-cnt{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:18px 0 2px}#s-cnt b{font:var(--hw) 64px/1 var(--hf)}
+#s-kn{margin-inline-start:12px}#s-what{font-size:18px;font-weight:700}#s-what:not([hidden])+#s-cnt{margin-top:0}#s-cnt{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:18px 0 2px}#s-cnt b{font:var(--hw) 64px/1 var(--hf)}
 #s-map{width:100%;max-height:74vh;display:block;position:sticky;top:16px}#s-map path{fill:var(--land);stroke:var(--ai);stroke-width:.8;cursor:pointer}
 #s-map path{transition:fill .6s}.l1{fill:#fff;background:#fff}.l2{fill:#ffd2c4;background:#ffd2c4}.l3{fill:#ff9a7c;background:#ff9a7c}.l4{fill:#ee5630;background:#ee5630}.l5{fill:#b3120a;background:#b3120a}#s-map path.l1{fill:#fff}#s-map path.l2{fill:#ffd2c4}#s-map path.l3{fill:#ff9a7c}#s-map path.l4{fill:#ee5630}#s-map path.l5{fill:#b3120a;stroke:#ffd2c4}#s-map path.sel{stroke:#ffe27a;stroke-width:2.4}
 #s-mk{display:flex;gap:8px;margin-top:14px}#s-mk button{background:none;border:1px solid #ffffff88;border-radius:99px;color:#fff;padding:6px 20px}#s-mk [aria-pressed=true]{background:#fff;color:var(--sea);font-weight:700}
@@ -80,7 +80,7 @@ form .ft #s-close2,form .ft #s-save{margin-inline-start:auto}
 @keyframes pon{0%{transform:scale(6);opacity:0}35%{transform:scale(1);opacity:1}75%{transform:scale(1);opacity:1}100%{opacity:0}}`;
 const SAKE_HTML={
 map:`<div class="sea"><div class="in"><div>
-<div><div id="s-cnt"><b id="s-n">0</b><span>／47 都道府県</span><b id="s-kn">0</b><span>蔵</span></div><div id="s-mk" role="group" aria-label="地図の種類" hidden><button data-smk="日本酒">日本酒</button><button data-smk="焼酎">焼酎</button></div></div>
+<div><p id="s-what" hidden>焼酎</p><div id="s-cnt"><b id="s-n">0</b><span>／47 都道府県</span><b id="s-kn">0</b><span>蔵</span></div><div id="s-mk" role="group" aria-label="地図の種類" hidden><button data-smk="日本酒">日本酒</button><button data-smk="焼酎">焼酎</button></div></div>
 <div id="s-leg"></div>
 <div id="s-pref" aria-live="polite"></div></div>
 <svg id="s-map" viewBox="100 0 338 384" role="group" aria-label="日本地図。県を押すと出会ったお酒が出ます"></svg>
@@ -234,7 +234,7 @@ function drawPref(){let h=`<p>${S(mk).length?"県を押すと、出会った蔵�
  $("pref").innerHTML=h}
 function draw(){
  const g=got(mk),cn={};for(const k in K){const x=got(k);cn[k]=Object.fromEntries(PS.map(p=>[p,num(p,k)+(x.has(p)?.5:0)]))}
- $("n").textContent=g.size;$("kn").textContent=all(mk);$("mk").hidden=!sho||!!cat;$("fgo").hidden=cat!=="sake";$("home").hidden=!cat;document.querySelectorAll("#s-mk button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.smk===mk));
+ $("n").textContent=g.size;$("kn").textContent=all(mk);$("mk").hidden=!sho||!!cat;$("fgo").hidden=cat!=="sake";$("home").hidden=!cat;$("what").hidden=cat!=="spirits";document.querySelectorAll("#s-mk button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.smk===mk));
  const od=seen?.[mk],fresh=od?PS.filter(p=>cn[mk][p]>od[p]):[],up=fresh.filter(p=>lv(p,mk)>1&&STEP.filter(s=>od[p]>=s).length<lv(p,mk)),J=mk==="焼酎"?JAN2:JAN;
  $("map").innerHTML=MAP.map(m=>`<path d="${m.d}" data-p="${m.n}" class="l${lv(m.n,mk)} ${sel===m.n?"sel":""}" tabindex="0" role="button" aria-label="${m.n}${g.has(m.n)?`、${num(m.n,mk)}蔵、${NAME[lv(m.n,mk)-1]}`:""}"/>`).join("")+MAP.filter(m=>fresh.includes(m.n)).map(m=>`<g transform="translate(${m.x} ${m.y}) scale(${Math.max(.6,m.r/10)})"><g class="new">${J}</g></g>`).join("");
  drawPref();
