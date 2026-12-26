@@ -454,7 +454,7 @@ $("dlg").onclose=()=>{F=null};
 $("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(!r)return;const n=r.drinks?.length,w=[n?`飲んだ記録${n}回分`:"",r.photo||r.back?"写真":""].filter(Boolean).join("と");if(await ask(`「${r.name}」を消しますか？`,w?`${w}も一緒に消えます。`:"このお酒の記録が消えます。",["消す","やめる"],1)===0&&await rm(r))$("dlg").close()};
 document.addEventListener("click",async e=>{if(e.target.closest("summary,.nomi .chips:not(button)")&&!e.target.closest("[data-drink]"))return;
  const b=e.target.closest("[data-open],[data-drink],[data-empty],[data-back],[data-addpref],[data-p],[data-smk]");if(!b)return;const d=b.dataset;
- if(d.open)return;if(d.smk){mk=d.smk;seen=null;draw();H.theme()}else if(d.p){sel=sel===d.p?"":d.p;draw()}else if(d.addpref)open(fresh0(d.addpref,mk),true);
+ if(d.open)return;if(d.smk){mk=d.smk;sel="";seen=null;draw();H.theme()}else if(d.p){sel=sel===d.p?"":d.p;draw()}else if(d.addpref)open(fresh0(d.addpref,mk),true);
  else{const r=structuredClone(R.find(x=>x.id===(d.open||d.drink||d.empty||d.back)));if(!r)return;
   if(d.drink){b.disabled=true;const n0=(r.drinks??=[]).length;if(!r.opened&&!n0)r.opened=day();r.drinks.push({d:day(),t:d.t});if(await put(r))toast(`${r.name}を${d.t}で。記録しました`,"器や味も書く",()=>openDrink(r.id,n0))}
   else if(d.back){delete r.done;if(await put(r))toast("「いま家にあるお酒」に戻しました")}
@@ -468,7 +468,7 @@ showSeg("rec");
 const S1=r=>[r.pref,r.kura,r.type].filter(x=>typeof x==="string"&&x);
 return{
  /* 記録が変わるたびに呼ばれる。quiet なら、まとめて入れたときの称号やはんこを出さない */
- sync(l,ok,o={}){R=l;ready=ok;sho=!!o.sho;cat=o.cat||"";if(cat==="sake"||!sho)mk="日本酒";else if(cat==="spirits")mk="焼酎";if(o.quiet)seen=null;draw()},
+ sync(l,ok,o={}){const m0=mk;R=l;ready=ok;sho=!!o.sho;cat=o.cat||"";if(cat==="sake"||!sho)mk="日本酒";else if(cat==="spirits")mk="焼酎";if(mk!==m0){sel=R.some(r=>r.pref===sel&&kd(r)===mk)?sel:"";seen=null}if(o.quiet)seen=null;draw()},
  mk:()=>mk,open,collect(){collect();return F},shut(){F=null;$("dlg").close()},busy:()=>!!F||$("dd").open,
  fresh:(k,p)=>fresh0(p||"",k==="shochu"?"焼酎":"日本酒"),card:r=>card(r),icon:r=>kd(r)==="焼酎"?CUP2:CUP,
  sub:r=>[kd(r)==="焼酎"&&/焼酎|泡盛/.test(r.type||"")?"":kd(r),...S1(r)].filter(Boolean).join("・"),
